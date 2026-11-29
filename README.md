@@ -10,4 +10,6 @@ Team: Samuel Erdö, Servet-can Simsek
 | ------------------------------------------------ | ----------------------------------------------------------- |
 | [CONTRIBUTING.md](CONTRIBUTING.md)               | IDs, branch, commit and pull request rules                  |
 | [docs/open-questions.md](docs/open-questions.md) | Questions for the product owner and team decisions         |
+| [docs/requirements.md](docs/requirements.md)     | Final requirements, constraints and non-requirements        |
+| [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirements, user stories, design and commits against tests |
 | [docs/sqe-log.md](docs/sqe-log.md)               | SQE actions with outcome, difficulties and learnings        |
