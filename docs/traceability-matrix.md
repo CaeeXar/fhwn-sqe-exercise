@@ -1,0 +1,44 @@
+# Traceability Matrix
+
+Test case columns are added with docs/test-design.md.
+
+| Artifact         |
+| ---------------- |
+| **Requirements** |
+| REQ-01           |
+| REQ-02           |
+| REQ-03           |
+| REQ-04           |
+| REQ-05           |
+| REQ-06           |
+| REQ-07           |
+| REQ-08           |
+| REQ-09           |
+| REQ-10           |
+| REQ-11           |
+| REQ-12           |
+| REQ-13           |
+| REQ-14           |
+| REQ-15           |
+| REQ-16           |
+| REQ-17           |
+| REQ-18           |
+| REQ-19           |
+| REQ-20           |
+| REQ-21           |
+| REQ-22           |
+| REQ-23           |
+| REQ-24           |
+| REQ-25           |
+| REQ-26           |
+| REQ-27           |
+| REQ-28           |
+| REQ-29           |
+| REQ-30           |
+| REQ-31           |
+| REQ-32           |
+| REQ-33           |
+| REQ-34           |
+| REQ-35           |
+| REQ-36           |
+| REQ-37           |
