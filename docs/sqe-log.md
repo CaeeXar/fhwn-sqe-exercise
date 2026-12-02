@@ -20,6 +20,19 @@
 
 - Method: review against the characteristics of good requirements, ISO 29148 (deck 02, p. 6), and the Requirements Review Checklist (deck 02, p. 10)
 - Object: REQ-01 to REQ-37 in [requirements.md](requirements.md)
-- Participants: Servet Can Simsek (reviewer)
+- Participants: Servet-can Simsek (reviewer), Samuel Erdö (author)
 - Findings: 7 · complete 2 (REQ-11, REQ-30) · unambiguous 1 (REQ-09/REQ-25) · traceable and unambiguous 1, to the PO (REQ-17) · set consistency, same term 2 (REQ-11/REQ-34, REQ-22) · singular 1, rejected (REQ-04, 08, 10, 22, 32, 36: one rule each, no split) · no findings for consistent, feasible, implementation free, necessary, verifiable, affordable, bounded
 - Outcome: 6 accepted, 1 rejected; REQ-09, 11, 17, 22, 25, 30, 34 reworded; still 37 requirements, 6 architecture-relevant; 6 requirements with assumptions (REQ-09, 17, 25, 27, 28, 29); new PO question Q-23 in [open-questions.md](open-questions.md)
+
+## 2026-12-02 · Requirements engineering · Validation with the product owner
+
+- Method: validation of the documented requirements against user needs (deck 02, p. 2)
+- Object: REQ-01 to REQ-37, open question Q-23
+- Participants: Samuel Erdö, Servet-can Simsek, product owner
+- Findings: all requirements and the 6 remaining assumptions confirmed; Q-23 answered as proposed (per account)
+- Outcome: final list of 37 requirements, no open assumptions
+
+## 2026-12-02 · Requirements engineering · Difficulties and learnings
+
+- Difficulties: The raw requirements left 19 points open. The product owner changed our proposal for identifying customers (Q-01), which needed three follow-up decisions. One pull request (#1) was merged before its last commit was pushed, so its title names requirements it does not contain; #2 completed it.
+- Learnings: Sending a proposal with every question let the product owner answer most of them with "ok". Writing singular requirements turned 9 functions into 37 requirements, and the review still found the same thing named in different ways.
