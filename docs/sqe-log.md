@@ -15,3 +15,11 @@
 - Participants: Samuel Erdö, Servet-can Simsek, product owner
 - Findings: confirmed 11 · changed 1 (Q-01) · partly answered 1 (Q-10) · follow-up team decisions 3 (Q-20 to Q-22)
 - Outcome: 37 requirements in [requirements.md](requirements.md), 6 of them architecture-relevant; 4 remaining assumptions to be confirmed with the list.
+
+## 2026-12-02 · Requirements engineering · Requirements review
+
+- Method: review against the characteristics of good requirements, ISO 29148 (deck 02, p. 6), and the Requirements Review Checklist (deck 02, p. 10)
+- Object: REQ-01 to REQ-37 in [requirements.md](requirements.md)
+- Participants: Servet Can Simsek (reviewer)
+- Findings: 7 · complete 2 (REQ-11, REQ-30) · unambiguous 1 (REQ-09/REQ-25) · traceable and unambiguous 1, to the PO (REQ-17) · set consistency, same term 2 (REQ-11/REQ-34, REQ-22) · singular 1, rejected (REQ-04, 08, 10, 22, 32, 36: one rule each, no split) · no findings for consistent, feasible, implementation free, necessary, verifiable, affordable, bounded
+- Outcome: 6 accepted, 1 rejected; REQ-09, 11, 17, 22, 25, 30, 34 reworded; still 37 requirements, 6 architecture-relevant; 6 requirements with assumptions (REQ-09, 17, 25, 27, 28, 29); new PO question Q-23 in [open-questions.md](open-questions.md)

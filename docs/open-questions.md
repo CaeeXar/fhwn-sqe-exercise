@@ -19,6 +19,7 @@ Please answer per question; 'ok' accepts our proposal, which we use as a working
 | Q-11 | How are texts and amounts presented on the command line?                    | Texts in English. Amounts without currency symbol, with "." as decimal separator and two decimals, e.g. 1250.50.                                                                                                                                                                                       | ok |
 | Q-12 | Do all nine functions have the same priority?                               | Yes, all are mandatory.                                                                                                                                                                                                                                                                                 | ok; money movements are more important than reports. |
 | Q-13 | Are there quality requirements beyond functionality, e.g. login, response times or logging? | None. The command line is used by one trusted bank employee without login.                                                                                                                                                                                                              | ok; the software is operated by bank employees, no login needed. |
+| Q-23 | Is the overdraft limit granted per account or once per customer for all of the customer's accounts? | Per account. | |
 
 ## Team decisions
 
