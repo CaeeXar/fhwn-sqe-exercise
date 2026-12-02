@@ -1,0 +1,38 @@
+@startuml domain-model
+title Domain model of the bank
+hide circle
+hide empty members
+skinparam nodesep 70
+skinparam ranksep 110
+
+class Bank
+
+class Customer {
+  customer name
+}
+
+class Account {
+  account ID
+  balance
+  overdraft limit
+  status [open, closed]
+}
+
+abstract class Report {
+  total balance
+}
+
+class "Customer report" as CustomerReport
+class "Bank report" as BankReport
+
+Bank "1" -down- "0..*" Customer : has
+Customer "1" -down- "1..*" Account : owns
+
+BankReport "0..*" -left- "1" Bank
+CustomerReport "0..*" -left- "1" Customer
+
+Report <|-up- CustomerReport
+Report <|-up- BankReport
+
+Account "0..*" -right- "0..*" Report : lists open
+@enduml
