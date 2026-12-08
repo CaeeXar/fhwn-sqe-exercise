@@ -1,0 +1,21 @@
+@startuml account-states
+title States of one account
+hide empty description
+skinparam nodesep 80
+skinparam ranksep 90
+
+state "not existing" as NotExisting
+state "open" as Open
+state "closed" as Closed
+
+[*] --> NotExisting
+
+NotExisting --> Open : OpenAccount(name)\lOpenAccount(name, initialBalance) [initialBalance >= 0.00]\l/ next account ID\l
+NotExisting --> NotExisting : OpenAccount [name empty] / EmptyCustomerName\lOpenAccount(name, initialBalance) [initialBalance < 0.00] / NegativeAmount\lGetAccount, CloseAccount, Deposit, Withdraw,\lSetOverdraftLimit / AccountNotFound\l
+
+Open --> Open : GetAccount / account\lDeposit [amount > 0.00] / balance + amount\lWithdraw [amount > 0.00, balance - amount >= -overdraftLimit] / balance - amount\lSetOverdraftLimit [limit >= 0.00, balance >= -limit] / overdraftLimit = limit\lGetCustomerReport, GetBankReport / listed\l\lDeposit, Withdraw [amount <= 0.00] / AmountNotPositive\lWithdraw [balance - amount < -overdraftLimit] / OverdraftLimitExceeded\lSetOverdraftLimit [limit < 0.00] / NegativeAmount\lSetOverdraftLimit [balance < -limit] / LimitBelowBalance\lCloseAccount [balance != 0.00] / BalanceNotZero\l
+
+Open --> Closed : CloseAccount [balance = 0.00]\l
+
+Closed --> Closed : GetAccount / account\lGetCustomerReport, GetBankReport / not listed\lCloseAccount, Deposit, Withdraw,\lSetOverdraftLimit / AccountClosed\l
+@enduml

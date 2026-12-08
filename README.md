@@ -14,6 +14,7 @@ Team: Samuel Erdö, Servet-can Simsek
 | [docs/domain-model.md](docs/domain-model.md)     | Domain diagram of the bank problem space and terms          |
 | [docs/user-stories.md](docs/user-stories.md)     | User stories with acceptance criteria, mapped to requirements |
 | [docs/architecture.md](docs/architecture.md)     | Modules, interfaces, testability and decision records       |
+| [docs/design.md](docs/design.md)                 | Classes, account states, commands, design per user story and design changes |
 | [docs/test-plan.md](docs/test-plan.md)           | Test levels, design techniques, entry and exit criteria     |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirements, user stories, design and commits against tests |
 | [docs/sqe-log.md](docs/sqe-log.md)               | SQE actions with outcome, difficulties and learnings        |

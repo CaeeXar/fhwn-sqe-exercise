@@ -85,7 +85,7 @@ DES-03 calls `Add` only with an unused ID and `Update` only with an existing one
 
 ### DES-01 CLI
 
-`Run(IBank bank, TextReader input, TextWriter output)` reads commands until the input ends. It trims each argument before passing it to DES-02. For an unknown command or a wrong number of arguments it prints the usage as error message, without an `ErrorCode`, and calls no DES-02 operation. The command syntax follows in design.md.
+`Run(IBank bank, TextReader input, TextWriter output)` reads commands until the command `exit` or the end of the input. It trims each argument before passing it to DES-02. For an unknown command or a wrong number of arguments it prints the usage as error message, without an `ErrorCode`, and calls no DES-02 operation. The command syntax is in [design.md](design.md#commands).
 
 ## Scenario
 
