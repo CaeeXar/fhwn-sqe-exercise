@@ -86,7 +86,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         |         | x       | x       | x        | x        | x        | x        |
-| **Commits**             | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10      | #10      | #10      | #10      |
+| **Commits**             | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10      | #10, #12 | #10      | #10      |
 
 ## US-04 Query account information
 
@@ -112,7 +112,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       |         |         | x       | x       | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       |         |         | x       | x       | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         | x       | x       | x        | x        | x        | x        |
-| **Commits**             | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10      |          | #10      | #10      |
+| **Commits**             | #10     | #10     | #10     | #10     | #10     | #10     | #10     | #10      | #12      | #10      | #10      |
 
 ## US-05 Deposit money
 
@@ -143,7 +143,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         |         |         |         | x       | x       | x        | x        | x        | x        | x        |
-| **Commits**             |         |         |         |         |         |         |         |         |         |         |          |          |          |          |          |
+| **Commits**             | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12      | #12      | #12      | #12      | #12      |
 
 ## US-06 Withdraw money
 
@@ -175,7 +175,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       | x       | x       | x       | x       | x       | x       |          | x       | x       | x        | x        | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       | x       | x       | x       | x       | x       | x       |          | x       | x       | x        | x        | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         |         |         |         |         |          | x       | x       | x        | x        | x        | x        | x        | x        |
-| **Commits**             |         |         |         |         |         |         |         |         |         |          |         |         |          |          |          |          |          |          |
+| **Commits**             | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12      | #12     | #12     | #12      | #12      | #12      | #12      | #12      | #12      |
 
 ## US-07 Set overdraft limit
 
@@ -207,7 +207,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         |         |         |         | x       | x       | x        | x        | x        | x        | x        | x        |
-| **Commits**             |         |         |         |         |         |         |         |         |         |         |          |          |          |          |          |          |
+| **Commits**             | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12     | #12      | #12      | #12      | #12      | #12      | #12      |
 
 ## US-08 Customer report
 

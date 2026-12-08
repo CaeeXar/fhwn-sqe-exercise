@@ -18,12 +18,17 @@ public class CliTests
           deposit <account id> <amount>
           withdraw <account id> <amount>
           limit <account id> <overdraft limit>
+          customer-report <customer name>
+          bank-report
           exit
 
         """.ReplaceLineEndings("\n");
 
     private static readonly Account Anna = new("00000001", "Anna Berger", 0m, 0m, false);
     private const string AnnaLine = "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | open";
+
+    private static readonly Report AnnaReport = new([Anna with { Balance = 1250.5m }, new("00000003", "Anna Berger", -30.50m, 50.00m, false)], 1220.00m);
+    private const string AnnaReportLines = "00000001 | Anna Berger | 1250.50\n00000003 | Anna Berger | -30.50\nTotal: 1220.00\n";
 
     private readonly IBank bank = Substitute.For<IBank>();
 
@@ -42,6 +47,13 @@ public class CliTests
         { "show   00000001", Anna with { IsClosed = true }, "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | closed" },
     };
 
+    public static TheoryData<string, Report, string> CustomerReports => new()
+    {
+        { "customer-report Anna Berger", AnnaReport, AnnaReportLines },
+        { "customer-report   Anna Berger  ", AnnaReport, AnnaReportLines },
+        { "customer-report Anna Berger", new([], 0m), "Total: 0.00\n" },
+    };
+
     [Theory]
     [InlineData("open Anna Berger")]
     [InlineData("open   Anna Berger  ")]
@@ -58,10 +70,13 @@ public class CliTests
     [InlineData("open   ")]
     [InlineData("open-balance 10.00")]
     [InlineData("open-balance   10.00  ")]
+    [InlineData("customer-report")]
+    [InlineData("customer-report   ")]
     public void UT01_11_MissingName_IsPassedAsEmpty(string line)
     {
         bank.OpenAccount(Arg.Any<string>()).Returns(Anna);
         bank.OpenAccount(Arg.Any<string>(), Arg.Any<string>()).Returns(Anna);
+        bank.GetCustomerReport(Arg.Any<string>()).Returns(new Report([], 0m));
 
         Run(line);
 
@@ -211,5 +226,24 @@ public class CliTests
 
         Assert.Equal("> 00000001 | Anna Berger | balance 0.00 | overdraft limit 500.00 | open\n> ", Run(line));
         bank.Received(1).SetOverdraftLimit("00000001", "500.00");
+    }
+
+    [Theory]
+    [MemberData(nameof(CustomerReports))]
+    public void UT08_6_CustomerReport_PrintsAccountLinesAndTotal(string line, Report report, string expected)
+    {
+        bank.GetCustomerReport("Anna Berger").Returns(report);
+
+        Assert.Equal($"> {expected}> ", Run(line));
+        bank.Received(1).GetCustomerReport("Anna Berger");
+    }
+
+    [Fact]
+    public void UT09_3_BankReport_PrintsAccountLinesAndTotal()
+    {
+        bank.GetBankReport().Returns(new Report([Anna with { Balance = 100.00m }, new("00000002", "Ben Huber", -120.5m, 500.00m, false)], -20.50m));
+
+        Assert.Equal("> 00000001 | Anna Berger | 100.00\n00000002 | Ben Huber | -120.50\nTotal: -20.50\n> ", Run("bank-report"));
+        bank.Received(1).GetBankReport();
     }
 }

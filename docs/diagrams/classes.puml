@@ -12,7 +12,7 @@ package "BankSystem.Cli" {
   class Cli <<DES-01>> {
     +Run(bank : IBank, input : TextReader, output : TextWriter)
     -FormatAccount(account : Account) : string
-    -FormatReport(report : Report) : string
+    -FormatReport(report : Report) : string[]
     -FormatAmount(amount : decimal) : string
   }
 }

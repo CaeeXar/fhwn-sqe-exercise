@@ -37,6 +37,24 @@ public class BankTests
 
     private static Account Closed(string id, string name = "Anna Berger") => new(id, name, 0m, 0m, true);
 
+    private void AssertReport(Report report, Account[] accounts, decimal total)
+    {
+        Assert.Equal(accounts, report.Accounts);
+        Assert.Equal(total, report.Total);
+        repository.Received(1).FindAll();
+        repository.DidNotReceive().Add(Arg.Any<Account>());
+        repository.DidNotReceive().Update(Arg.Any<Account>());
+    }
+
+    // Accounts of AC-08.1, stored in any order.
+    private static readonly Account[] ReportAccounts =
+    [
+        Open("00000003", balance: -30.50m),
+        Open("00000002", "Ben Huber", 50.00m),
+        Closed("00000004"),
+        Open("00000001", balance: 100.00m),
+    ];
+
     public static TheoryData<Account[], string> ExistingAccountsAndNextId => new()
     {
         { [Open("00000001"), Closed("00000002")], "00000003" },
@@ -120,6 +138,39 @@ public class BankTests
         { 100.00m, 0.00m, "0.01", 0.01m },
         { -300.00m, 500.00m, "300.00", 300.00m },
         { -300.00m, 500.00m, "300.01", 300.01m },
+    };
+
+    public static TheoryData<Account[], Account[], decimal> CustomerReports => new()
+    {
+        { ReportAccounts, [Open("00000001", balance: 100.00m), Open("00000003", balance: -30.50m)], 69.50m },
+        { [Open("00000002", "Ben Huber", 50.00m), Open("00000001", balance: 25.00m)], [Open("00000001", balance: 25.00m)], 25.00m },
+    };
+
+    public static TheoryData<Account[]> BanksWithoutClaraNovak => new() { Array.Empty<Account>(), ReportAccounts };
+
+    public static TheoryData<Account[], Account[], decimal> BankReports => new()
+    {
+        {
+            ReportAccounts,
+            [Open("00000001", balance: 100.00m), Open("00000002", "Ben Huber", 50.00m), Open("00000003", balance: -30.50m)],
+            119.50m
+        },
+        {
+            [Open("00000002", "Ben Huber", 0.20m), Open("00000001", balance: 0.10m)],
+            [Open("00000001", balance: 0.10m), Open("00000002", "Ben Huber", 0.20m)],
+            0.30m
+        },
+        {
+            [Open("00000002", "Ben Huber", -20.50m), Open("00000001", balance: -10.00m)],
+            [Open("00000001", balance: -10.00m), Open("00000002", "Ben Huber", -20.50m)],
+            -30.50m
+        },
+    };
+
+    public static TheoryData<Account[]> BanksWithoutOpenAccounts => new()
+    {
+        Array.Empty<Account>(),
+        new[] { Closed("00000001"), Closed("00000002", "Ben Huber") },
     };
 
     [Fact]
@@ -554,5 +605,68 @@ public class BankTests
         GivenAccounts(Open("00000001"));
 
         AssertRejected(ErrorCode.AccountNotFound, () => bank.SetOverdraftLimit(accountId, limit));
+    }
+
+    [Theory]
+    [MemberData(nameof(CustomerReports))]
+    public void UT08_1_CustomerReport_ListsOpenAccountsByIdWithTotal(Account[] stored, Account[] listed, decimal total)
+    {
+        GivenAccounts(stored);
+
+        AssertReport(bank.GetCustomerReport("Anna Berger"), listed, total);
+    }
+
+    [Theory]
+    [InlineData("  anna berger  ")]
+    [InlineData("ANNA BERGER")]
+    public void UT08_2_CustomerReport_MatchesNameIgnoringCaseAndSpaces(string name)
+    {
+        GivenAccounts(ReportAccounts);
+
+        AssertReport(bank.GetCustomerReport(name), [Open("00000001", balance: 100.00m), Open("00000003", balance: -30.50m)], 69.50m);
+    }
+
+    [Fact]
+    public void UT08_3_CustomerWithOnlyClosedAccounts_GetsEmptyReport()
+    {
+        GivenAccounts(Closed("00000001"), Open("00000002", "Ben Huber", 50.00m));
+
+        AssertReport(bank.GetCustomerReport("Anna Berger"), [], 0m);
+    }
+
+    [Theory]
+    [MemberData(nameof(BanksWithoutClaraNovak))]
+    public void UT08_4_CustomerReportForUnknownName_IsRejected(Account[] stored)
+    {
+        GivenAccounts(stored);
+
+        AssertRejected(ErrorCode.UnknownCustomer, () => bank.GetCustomerReport("Clara Novak"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void UT08_5_CustomerReportWithEmptyName_IsRejected(string name)
+    {
+        AssertRejected(ErrorCode.EmptyCustomerName, () => bank.GetCustomerReport(name));
+        repository.DidNotReceive().FindAll();
+    }
+
+    [Theory]
+    [MemberData(nameof(BankReports))]
+    public void UT09_1_BankReport_ListsOpenAccountsByIdWithTotal(Account[] stored, Account[] listed, decimal total)
+    {
+        GivenAccounts(stored);
+
+        AssertReport(bank.GetBankReport(), listed, total);
+    }
+
+    [Theory]
+    [MemberData(nameof(BanksWithoutOpenAccounts))]
+    public void UT09_2_BankWithoutOpenAccounts_GetsEmptyReport(Account[] stored)
+    {
+        GivenAccounts(stored);
+
+        AssertReport(bank.GetBankReport(), [], 0m);
     }
 }
