@@ -1,0 +1,95 @@
+@startuml classes
+title Classes and interfaces
+hide empty members
+skinparam nodesep 60
+skinparam ranksep 60
+
+package "BankSystem.Cli" {
+  class Program <<program entry>> {
+    +Main()
+  }
+
+  class Cli <<DES-01>> {
+    +Run(bank : IBank, input : TextReader, output : TextWriter)
+    -FormatAccount(account : Account) : string
+    -FormatReport(report : Report) : string
+    -FormatAmount(amount : decimal) : string
+  }
+}
+
+package "BankSystem" {
+  interface IBank <<DES-02>> {
+    +OpenAccount(customerName : string) : Account
+    +OpenAccount(customerName : string, initialBalance : string) : Account
+    +GetAccount(accountId : string) : Account
+    +CloseAccount(accountId : string) : Account
+    +Deposit(accountId : string, amount : string) : Account
+    +Withdraw(accountId : string, amount : string) : Account
+    +SetOverdraftLimit(accountId : string, limit : string) : Account
+    +GetCustomerReport(customerName : string) : Report
+    +GetBankReport() : Report
+  }
+
+  class Bank <<DES-03>> {
+    -repository : IAccountRepository
+    +Bank(repository : IAccountRepository)
+  }
+
+  interface IAccountRepository <<DES-04>> {
+    +FindById(accountId : string) : Account?
+    +FindAll() : IReadOnlyList<Account>
+    +Add(account : Account)
+    +Update(account : Account)
+  }
+
+  class InMemoryAccountRepository <<DES-05>> {
+    -accounts : Dictionary<string, Account>
+  }
+
+  class Account <<record>> {
+    +Id : string
+    +CustomerName : string
+    +Balance : decimal
+    +OverdraftLimit : decimal
+    +IsClosed : bool
+  }
+
+  class Report {
+    +Accounts : IReadOnlyList<Account>
+    +Total : decimal
+  }
+
+  class BankException {
+    +Code : ErrorCode
+  }
+
+  enum ErrorCode {
+    EmptyCustomerName
+    InvalidAccountId
+    AccountNotFound
+    InvalidAmount
+    NegativeAmount
+    AmountNotPositive
+    AccountClosed
+    BalanceNotZero
+    OverdraftLimitExceeded
+    LimitBelowBalance
+    UnknownCustomer
+  }
+}
+
+Program ..> Cli : calls Run
+Program ..> Bank : creates
+Program ..> InMemoryAccountRepository : creates
+Cli --> IBank : uses
+Bank ..|> IBank
+Bank --> IAccountRepository : uses
+InMemoryAccountRepository ..|> IAccountRepository
+IBank ..> Account
+IBank ..> Report
+IBank ..> BankException : throws
+IAccountRepository ..> Account
+Report o-- "0..*" Account
+BankException --> ErrorCode
+BankException -up-|> Exception
+@enduml
