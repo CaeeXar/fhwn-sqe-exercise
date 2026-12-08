@@ -238,7 +238,7 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        |
 | DES-04                  | x       | x       | x       | x       | x       |         | x       | x       | x        | x        | x        | x        |
 | DES-05                  |         |         |         |         |         |         | x       | x       | x        | x        | x        | x        |
-| **Commits**             |         |         |         |         |         |         |         |         |          |          |          |          |
+| **Commits**             | #13     | #13     | #13     | #13     | #13     | #13     | #13     | #13     | #13      | #13      | #13      | #13      |
 
 ## US-09 Bank report
 
@@ -265,4 +265,4 @@ One matrix per user story in the form of deck 05, p. 16: rows are the requiremen
 | DES-03                  | x       | x       |         | x       | x        | x        | x        |
 | DES-04                  | x       | x       |         | x       | x        | x        | x        |
 | DES-05                  |         |         |         | x       | x        | x        | x        |
-| **Commits**             |         |         |         |         |          |          |          |
+| **Commits**             | #13     | #13     | #13     | #13     | #13      | #13      | #13      |

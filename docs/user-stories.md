@@ -135,7 +135,7 @@ Priority: Must, medium
 | REQ-06      | US-03, US-04, US-05, US-06, US-07          |
 | REQ-07      | US-01, US-02, US-08                        |
 | REQ-08      | US-01, US-08                               |
-| REQ-09      | US-01                                      |
+| REQ-09      | US-01, US-02                               |
 | REQ-10      | US-01                                      |
 | REQ-11      | US-04                                      |
 | REQ-12      | US-05                                      |
