@@ -35,32 +35,35 @@ Projects: `BankSystem` (DES-02 to DES-05), `BankSystem.Cli` (DES-01, and the pro
 
 | Type | Fields |
 | ---- | ------ |
-| `Account` | `Id` (string, 8 digits), `CustomerName` (string, as first entered, trimmed), `Balance` (decimal), `OverdraftLimit` (decimal, 0.00 if none), `IsClosed` (bool). Immutable. |
-| `Report` | `Accounts` (list of `Account`, open accounts only, sorted by `Id` ascending), `Total` (decimal, sum of the listed balances). |
-| `BankException` | `Code` (`ErrorCode`), `Message` (English text for the CLI). Thrown for every rejection. |
+| `Account` | Positional record `Account(string Id, string CustomerName, decimal Balance, decimal OverdraftLimit, bool IsClosed)`: `Id` 8 digits, `CustomerName` as first entered, trimmed, `OverdraftLimit` 0.00 if none. Immutable, compared by value. |
+| `Report` | `Accounts` (`IReadOnlyList<Account>`, open accounts only, sorted by `Id` ascending), `Total` (decimal, sum of the listed balances). |
+| `ErrorCode` | Enum with the values listed under DES-02. |
+| `BankException` | Derives from `Exception`. `Code` (`ErrorCode`), `Message` (English text for the CLI). Thrown for every rejection. |
 
 ### DES-02 `IBank`
 
-Account IDs and amounts are passed as entered text. Checks run in this order and the first failing one is reported: customer name, account ID format, account exists, amount format, amount value, account open, rule of the operation.
+Account IDs and amounts are passed as entered text. Checks run in this order and the first failing one is reported: customer name, account ID format, account exists, account open, amount format, amount value, rule of the operation.
 
-| Operation | Result | Rejected with |
-| --------- | ------ | ------------- |
-| `Account OpenAccount(string customerName)` | New open account, balance 0.00, overdraft limit 0.00 | `EmptyCustomerName` |
-| `Account OpenAccount(string customerName, string initialBalance)` | New open account with the initial balance | `EmptyCustomerName`, `InvalidAmount`, `NegativeAmount` |
-| `Account GetAccount(string accountId)` | The account, open or closed | `InvalidAccountId`, `AccountNotFound` |
-| `Account CloseAccount(string accountId)` | The closed account | `InvalidAccountId`, `AccountNotFound`, `AccountClosed`, `BalanceNotZero` |
-| `Account Deposit(string accountId, string amount)` | The account with the new balance | `InvalidAccountId`, `AccountNotFound`, `InvalidAmount`, `AmountNotPositive`, `AccountClosed` |
-| `Account Withdraw(string accountId, string amount)` | The account with the new balance | `InvalidAccountId`, `AccountNotFound`, `InvalidAmount`, `AmountNotPositive`, `AccountClosed`, `OverdraftLimitExceeded` |
-| `Account SetOverdraftLimit(string accountId, string limit)` | The account with the new overdraft limit | `InvalidAccountId`, `AccountNotFound`, `InvalidAmount`, `NegativeAmount`, `AccountClosed`, `LimitBelowBalance` |
-| `Report GetCustomerReport(string customerName)` | Report of the customer's open accounts | `UnknownCustomer` |
-| `Report GetBankReport()` | Report of all open accounts | none |
+DES-04 calls are those of a successful operation, in order. A rejected operation makes no call after the failing check and never calls `Add` or `Update`.
+
+| Operation | Result | Rejected with (in check order) | DES-04 calls |
+| --------- | ------ | ------------------------------ | ------------ |
+| `Account OpenAccount(string customerName)` | New open account, balance 0.00, overdraft limit 0.00 | `EmptyCustomerName` | `FindAll`, `Add` |
+| `Account OpenAccount(string customerName, string initialBalance)` | New open account with the initial balance | `EmptyCustomerName`, `InvalidAmount`, `NegativeAmount` | `FindAll`, `Add` |
+| `Account GetAccount(string accountId)` | The account, open or closed | `InvalidAccountId`, `AccountNotFound` | `FindById` |
+| `Account CloseAccount(string accountId)` | The closed account | `InvalidAccountId`, `AccountNotFound`, `AccountClosed`, `BalanceNotZero` | `FindById`, `Update` |
+| `Account Deposit(string accountId, string amount)` | The account with the new balance | `InvalidAccountId`, `AccountNotFound`, `AccountClosed`, `InvalidAmount`, `AmountNotPositive` | `FindById`, `Update` |
+| `Account Withdraw(string accountId, string amount)` | The account with the new balance | `InvalidAccountId`, `AccountNotFound`, `AccountClosed`, `InvalidAmount`, `AmountNotPositive`, `OverdraftLimitExceeded` | `FindById`, `Update` |
+| `Account SetOverdraftLimit(string accountId, string limit)` | The account with the new overdraft limit | `InvalidAccountId`, `AccountNotFound`, `AccountClosed`, `InvalidAmount`, `NegativeAmount`, `LimitBelowBalance` | `FindById`, `Update` |
+| `Report GetCustomerReport(string customerName)` | Report of the customer's open accounts | `EmptyCustomerName`, `UnknownCustomer` | `FindAll` |
+| `Report GetBankReport()` | Report of all open accounts | none | `FindAll` |
 
 | `ErrorCode` | Rejected when | Requirements |
 | ----------- | ------------- | ------------ |
 | `EmptyCustomerName` | the customer name is empty after trimming | REQ-07 |
-| `InvalidAccountId` | the account ID is not exactly 8 digits or is 00000000 | REQ-05 |
+| `InvalidAccountId` | the account ID does not match `[0-9]{8}` in full (exactly 8 ASCII digits, nothing else) or is 00000000 | REQ-05 |
 | `AccountNotFound` | no account has this ID | REQ-06 |
-| `InvalidAmount` | the amount is not a decimal number with "." and at most two decimal places | REQ-30 |
+| `InvalidAmount` | the amount does not match `-?[0-9]+(\.[0-9]{1,2})?` in full (optional "-", ASCII digits, optionally "." and one or two digits; no "+", spaces or thousands separators) | REQ-30 |
 | `NegativeAmount` | an initial balance or overdraft limit is below 0.00 | REQ-03, REQ-18 |
 | `AmountNotPositive` | a deposit or withdrawal is 0.00 or less | REQ-13, REQ-15 |
 | `AccountClosed` | a deposit, withdrawal, overdraft limit or closing is requested for a closed account | REQ-22 |
@@ -82,7 +85,7 @@ DES-03 calls `Add` only with an unused ID and `Update` only with an existing one
 
 ### DES-01 CLI
 
-`Run(IBank bank, TextReader input, TextWriter output)` reads commands until the input ends. The command syntax is part of the design.
+`Run(IBank bank, TextReader input, TextWriter output)` reads commands until the input ends. It trims each argument before passing it to DES-02. For an unknown command or a wrong number of arguments it prints the usage as error message, without an `ErrorCode`, and calls no DES-02 operation. The command syntax follows in design.md.
 
 ## Scenario
 
@@ -96,12 +99,12 @@ A withdrawal within the overdraft limit ends in one `Update`; a rejected one end
 
 | Concern | Solution |
 | ------- | -------- |
-| Validation | DES-03 checks all input text and rules in the order given under DES-02, before any write. DES-01 only splits a command into its arguments. |
-| Error handling | Each rejection is a `BankException` with code and English message (REQ-33, REQ-34). DES-01 prints the message and continues the session. A rejected operation writes nothing (REQ-35). |
-| Amounts | `decimal` in all modules (REQ-31). DES-03 parses entered amounts, DES-01 formats them with two decimal places and "." (REQ-32), both independent of the system's culture. |
+| Validation | DES-03 checks all input text and rules in the order given under DES-02, before any write. DES-01 only splits a command into its arguments and trims each of them. |
+| Error handling | Each rejection is a `BankException` with code and English message (REQ-33, REQ-34). DES-03 writes the message text; DES-01 prints the message and continues the session. A rejected operation writes nothing (REQ-35). |
+| Amounts | `decimal` in all modules (REQ-31). DES-03 parses entered amounts, DES-01 formats them with two decimal places and "." (REQ-32), both independent of the system's culture. DES-03 formats amounts in message texts the same way. |
 | Data access | Only DES-03 uses DES-04. Since `Account` is immutable, a change exists only after `Add` or `Update` (REQ-35, REQ-36). |
-| Account ID | DES-03 assigns the highest ID in `FindAll()` plus one, as 8 digits, 00000001 in an empty bank. Accounts are never removed, so IDs are not reused (REQ-04). |
-| Customers | Not stored separately. A customer is all accounts whose customer names are equal after trimming, ignoring case. A new account takes the customer name of the customer's existing account (REQ-08 to REQ-10). |
+| Account ID | DES-03 assigns the highest ID in `FindAll()` plus one, as 8 digits, 00000001 in an empty bank. Accounts are never removed, so IDs are not reused (REQ-04). The ID range ends at 99999999; behaviour beyond it is open (Q-24). |
+| Customers | Not stored separately. A customer is all accounts whose customer names are equal after trimming, ignoring case independent of the system's culture (ordinal comparison). A new account takes the customer name of the customer's existing account (REQ-08 to REQ-10). |
 
 ## Testability
 

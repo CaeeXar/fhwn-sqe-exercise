@@ -36,3 +36,30 @@
 
 - Difficulties: The raw requirements left 19 points open. The product owner changed our proposal for identifying customers (Q-01), which needed three follow-up decisions. One pull request (#1) was merged before its last commit was pushed, so its title names requirements it does not contain; #2 completed it.
 - Learnings: Sending a proposal with every question let the product owner answer most of them with "ok". Writing singular requirements turned 9 functions into 37 requirements, and the review still found the same thing named in different ways.
+
+## 2026-12-08 · Architecture · Initial architecture quality assurance
+
+- Method: functional check, every requirement assigned to a module (deck 02, p. 16)
+- Object: REQ-01 to REQ-37 against DES-01 to DES-05 in [architecture.md](architecture.md)
+- Participants: Servet-can Simsek, Samuel Erdö
+- Findings: all 37 requirements assigned to at least one module, none missing
+- Outcome: no change
+
+## 2026-12-08 · Architecture · Active Design Review
+
+- Method: Active Design Review (deck 02, p. 20); questionnaire with 6 tasks, one per critical issue: K1 check order and error code for several violations, K2 account ID assignment, K3 customer assignment by name, K4 no write on rejection, K5 data types and amount errors, K6 CLI and business logic testable separately; the reviewer worked from the documentation only
+- Object: [architecture.md](architecture.md) and its diagrams
+- Participants: Servet-can Simsek (designer), Samuel Erdö (reviewer)
+- Findings: 9 · 7 from the review, 2 more from the designer's preparation (case-insensitive comparison, message texts)
+  - Task 1 (K1): 1 of 6 calls answered as designed; the check order was not understood
+  - Task 2 (K2): correct; repository calls and `Account` constructor guessed; ID range beyond 99999999 not covered
+  - Task 3 (K3): correct; customer report for an empty name guessed
+  - Task 4 (K4): correct; `Account` constructor and value comparison guessed
+  - Task 5 (K5): correct; amount format details guessed
+  - Task 6 (K6): not answerable; argument handling of the CLI missing
+- Outcome: [architecture.md](architecture.md) changed: account open checked before the amount, check order marked in the table and in the withdraw diagram; CLI trims arguments and shows the usage for unknown commands, syntax follows in the design; DES-04 calls per operation; `EmptyCustomerName` for the customer report; exact format of amounts and account IDs; `Account` as positional record, `ErrorCode` as enum; ordinal case-insensitive name comparison; DES-03 writes the message texts. New PO question Q-24 in [open-questions.md](open-questions.md)
+
+## 2026-12-08 · Architecture · Difficulties and learnings
+
+- Difficulties: With the command syntax left to the design, the interface between CLI and business logic was underspecified, and one sentence on the check order did not settle which error applies when several rules fail.
+- Learnings: The check order and the CLI interface were clear only to the designer until the reviewer had to use them.

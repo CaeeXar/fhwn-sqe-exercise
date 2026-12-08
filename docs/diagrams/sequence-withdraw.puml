@@ -12,7 +12,7 @@ Cli -> Bank : Withdraw(accountId, amount)
 Bank -> Bank : check account ID format
 Bank -> Repo : FindById(accountId)
 Repo --> Bank : account
-Bank -> Bank : check amount format and value,\naccount open
+Bank -> Bank : check account open,\namount format and value
 
 alt balance - amount >= -overdraft limit
   Bank -> Repo : Update(account with new balance)
