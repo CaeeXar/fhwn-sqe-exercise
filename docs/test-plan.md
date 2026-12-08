@@ -39,7 +39,7 @@ Following deck 03, p. 18, tests are designed and run in the priority order of [r
 
 ## Environment and tools
 
-.NET 10 with xUnit, NSubstitute for mocks and coverlet for coverage (decision record *Platform* in [architecture.md](architecture.md)); all tests are automated and run locally with `dotnet test` before each pull request, which serves as regression test (deck 03, p. 2).
+.NET 10 with xUnit, NSubstitute for mocks and coverlet for coverage (decision record *Platform* in [architecture.md](architecture.md)); all tests are automated and run with `dotnet test` locally and by GitHub Actions on each pull request and on `main`, which serves as regression test (deck 03, p. 2). The unit test run there fails below 100 % line coverage.
 
 ## Entry and exit criteria
 

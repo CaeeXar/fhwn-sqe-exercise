@@ -92,3 +92,11 @@
 - Participants: Samuel Erdö
 - Findings: no defects; first run after the implementation passed · no deviations from the design · E2E-04.2 and the case -10.00 of E2E-03.2 need the commands `limit` and `withdraw` for their Given part and follow with US-06 and US-07; until then AC-04.2 and the case -10.00 of AC-03.2 have no end-to-end test · UT-01.11 gets its `customer-report` case with US-08 · the usage lists only the commands implemented so far
 - Outcome: 34 unit tests (98 cases), 8 integration tests, 15 of 16 planned end-to-end tests, all passed; line and branch coverage of `BankSystem` and `BankSystem.Cli` 100 % (99 lines, 52 branches), by the unit tests alone and by all tests
+
+## 2026-12-08 · Implementation · Continuous integration
+
+- Method: test automation (deck 03, p. 14)
+- Object: all tests, coverage threshold of the unit tests
+- Participants: Samuel Erdö
+- Findings: the threshold of coverlet applies to each module, so `BankSystem` and `BankSystem.Cli` must each reach 100 % · checked with a run of only the integration tests, which fails as expected
+- Outcome: workflow `.github/workflows/test.yml` runs all tests and fails below 100 % line coverage of the unit tests
