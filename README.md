@@ -17,7 +17,7 @@ Requires the .NET 10 SDK. Commands from the repository root:
 | End-to-end tests only                 | `dotnet test --filter EndToEnd`           |
 | Integration tests only, with coverage | `dotnet test --filter Integration`        |
 
-Each test run prints the coverage table and writes `tests/BankSystem.Tests/TestResults/coverage.cobertura.xml`.
+Each test run prints the coverage table and writes `tests/BankSystem.Tests/TestResults/coverage.cobertura.xml`. The tests run automatically on each pull request (GitHub Actions).
 
 ## Contents
 
