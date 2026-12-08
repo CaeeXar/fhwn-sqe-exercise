@@ -4,6 +4,20 @@ Business logic module of a simple bank system with a command-line frontend, deve
 
 Team: Samuel Erdö, Servet-can Simsek
 
+## Build and run
+
+Requires the .NET 10 SDK. Commands from the repository root:
+
+| Task | Command |
+| ---- | ------- |
+| Build | `dotnet build` |
+| Start the CLI | `dotnet run --project src/BankSystem.Cli` |
+| All tests with coverage | `dotnet test` |
+| Unit tests only, with coverage | `dotnet test --filter Unit` |
+| End-to-end tests only | `dotnet test --filter EndToEnd` |
+
+Each test run prints the coverage table and writes `tests/BankSystem.Tests/TestResults/coverage.cobertura.xml`.
+
 ## Contents
 
 | Document                                         | Content                                                     |
