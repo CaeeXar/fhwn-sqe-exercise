@@ -63,3 +63,16 @@
 
 - Difficulties: With the command syntax left to the design, the interface between CLI and business logic was underspecified, and one sentence on the check order did not settle which error applies when several rules fail.
 - Learnings: The check order and the CLI interface were clear only to the designer until the reviewer had to use them.
+
+## 2026-12-08 · Test planning · Test plan
+
+- Method: test planning activities (deck 03, p. 8–10): test levels, test case design techniques, entry and exit criteria
+- Object: REQ-01 to REQ-37, AC-01.1 to AC-09.3, DES-01 to DES-05
+- Participants: Samuel Erdö
+- Findings: the architecture's testability table fixed what each level tests and which doubles it uses; the product owner agreed to a short plan without product risk analysis
+- Outcome: [test-plan.md](test-plan.md): three test levels, one technique per subject, 40 end-to-end tests, exit criterion 100 % line coverage by unit tests
+
+## 2026-12-08 · Test planning · Difficulties and learnings
+
+- Difficulties: Deciding what counts as one end-to-end test for the KPI, and which test level checks that a rejection writes nothing.
+- Learnings: Observation and control points defined in the architecture made the test levels almost a direct translation.
