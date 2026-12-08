@@ -7,6 +7,7 @@ public class SessionTests
 {
     private const string InvalidAccountId = "Error: Account ID must be 8 digits and not 00000000.";
     private const string InvalidAmount = "Error: Amount must be a number with \".\" and at most two decimals.";
+    private const string NotPositiveAmount = "Error: Amount must be greater than 0.00.";
 
     // Runs the commands and "exit" in a new bank; returns the output of each command.
     private static string[] Session(params string[] commands)
@@ -103,6 +104,7 @@ public class SessionTests
 
     [Theory]
     [InlineData(new[] { "open-balance 25.00 Anna Berger" }, "25.00", "0.00")]
+    [InlineData(new[] { "open Anna Berger", "limit 00000001 10.00", "withdraw 00000001 10.00" }, "-10.00", "10.00")]
     public void E2E03_2_CloseWithBalance_KeepsAccountOpen(string[] given, string balance, string limit)
     {
         var output = Session([.. given, "close 00000001", "show 00000001"]);
@@ -147,6 +149,14 @@ public class SessionTests
     }
 
     [Fact]
+    public void E2E04_2_Show_DisplaysNegativeBalanceAndLimit()
+    {
+        var output = Session("open Ben Huber", "limit 00000001 500.00", "withdraw 00000001 120.00", "show 00000001");
+
+        Assert.Equal("00000001 | Ben Huber | balance -120.00 | overdraft limit 500.00 | open", output[^1]);
+    }
+
+    [Fact]
     public void E2E04_3_Show_DisplaysClosedAccount()
     {
         var output = Session("open Anna Berger", "close 00000001", "show 00000001");
@@ -160,5 +170,253 @@ public class SessionTests
         var output = Session("open Anna Berger", "show 1234567", "show 00000000", "show 1234567a", "show 00000002");
 
         Assert.Equal([InvalidAccountId, InvalidAccountId, InvalidAccountId, "Error: Account 00000002 does not exist."], output[1..]);
+    }
+
+    [Fact]
+    public void E2E05_1_Deposit_IncreasesBalance()
+    {
+        var output = Session("open-balance 100.00 Anna Berger", "deposit 00000001 50.25");
+
+        Assert.Equal("00000001 | Anna Berger | balance 150.25 | overdraft limit 0.00 | open", output[^1]);
+    }
+
+    [Fact]
+    public void E2E05_2_DepositOfCents_IsExact()
+    {
+        var output = Session("open-balance 0.10 Anna Berger", "deposit 00000001 0.20");
+
+        Assert.Equal("00000001 | Anna Berger | balance 0.30 | overdraft limit 0.00 | open", output[^1]);
+    }
+
+    [Fact]
+    public void E2E05_3_DepositInvalidAmount_KeepsBalance()
+    {
+        var output = Session(
+            "open-balance 100.00 Anna Berger",
+            "deposit 00000001 0.00",
+            "deposit 00000001 -5.00",
+            "deposit 00000001 10.555",
+            "deposit 00000001 10,50",
+            "deposit 00000001 ten",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                NotPositiveAmount,
+                NotPositiveAmount,
+                InvalidAmount,
+                InvalidAmount,
+                InvalidAmount,
+                "00000001 | Anna Berger | balance 100.00 | overdraft limit 0.00 | open",
+            ],
+            output[1..]);
+    }
+
+    [Fact]
+    public void E2E05_4_DepositOnClosedAccount_KeepsItClosed()
+    {
+        var output = Session("open Anna Berger", "close 00000001", "deposit 00000001 10.00", "show 00000001");
+
+        Assert.Equal(
+            ["Error: Account 00000001 is closed.", "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | closed"],
+            output[^2..]);
+    }
+
+    [Fact]
+    public void E2E05_5_DepositInvalidOrUnknownId_KeepsBalance()
+    {
+        var output = Session(
+            "open-balance 100.00 Anna Berger",
+            "deposit 1234567 10.00",
+            "deposit 00000000 10.00",
+            "deposit 1234567a 10.00",
+            "deposit 00000002 10.00",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                InvalidAccountId,
+                InvalidAccountId,
+                InvalidAccountId,
+                "Error: Account 00000002 does not exist.",
+                "00000001 | Anna Berger | balance 100.00 | overdraft limit 0.00 | open",
+            ],
+            output[1..]);
+    }
+
+    [Fact]
+    public void E2E06_1_Withdraw_DecreasesBalance()
+    {
+        var output = Session("open-balance 100.00 Anna Berger", "withdraw 00000001 40.50");
+
+        Assert.Equal("00000001 | Anna Berger | balance 59.50 | overdraft limit 0.00 | open", output[^1]);
+    }
+
+    [Fact]
+    public void E2E06_2_WithdrawWithinLimit_GivesNegativeBalance()
+    {
+        var output = Session("open-balance 100.00 Anna Berger", "limit 00000001 200.00", "withdraw 00000001 300.00");
+
+        Assert.Equal("00000001 | Anna Berger | balance -200.00 | overdraft limit 200.00 | open", output[^1]);
+    }
+
+    [Theory]
+    [InlineData(new[] { "open-balance 100.00 Anna Berger" }, "100.01", "0.00")]
+    [InlineData(new[] { "open-balance 100.00 Anna Berger", "limit 00000001 200.00" }, "300.01", "200.00")]
+    public void E2E06_3_WithdrawBeyondLimit_KeepsBalance(string[] given, string amount, string limit)
+    {
+        var output = Session([.. given, $"withdraw 00000001 {amount}", "show 00000001"]);
+
+        Assert.Equal(
+            [
+                $"Error: Withdrawal exceeds the overdraft limit of account 00000001: balance 100.00, overdraft limit {limit}.",
+                $"00000001 | Anna Berger | balance 100.00 | overdraft limit {limit} | open",
+            ],
+            output[^2..]);
+    }
+
+    [Fact]
+    public void E2E06_4_WithdrawInvalidAmount_KeepsBalance()
+    {
+        var output = Session(
+            "open-balance 100.00 Anna Berger",
+            "withdraw 00000001 0.00",
+            "withdraw 00000001 -5.00",
+            "withdraw 00000001 10.555",
+            "withdraw 00000001 10,50",
+            "withdraw 00000001 ten",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                NotPositiveAmount,
+                NotPositiveAmount,
+                InvalidAmount,
+                InvalidAmount,
+                InvalidAmount,
+                "00000001 | Anna Berger | balance 100.00 | overdraft limit 0.00 | open",
+            ],
+            output[1..]);
+    }
+
+    [Fact]
+    public void E2E06_5_WithdrawFromClosedAccount_KeepsItClosed()
+    {
+        var output = Session("open Anna Berger", "close 00000001", "withdraw 00000001 10.00", "show 00000001");
+
+        Assert.Equal(
+            ["Error: Account 00000001 is closed.", "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | closed"],
+            output[^2..]);
+    }
+
+    [Fact]
+    public void E2E06_6_WithdrawInvalidOrUnknownId_KeepsBalance()
+    {
+        var output = Session(
+            "open-balance 100.00 Anna Berger",
+            "withdraw 1234567 10.00",
+            "withdraw 00000000 10.00",
+            "withdraw 1234567a 10.00",
+            "withdraw 00000002 10.00",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                InvalidAccountId,
+                InvalidAccountId,
+                InvalidAccountId,
+                "Error: Account 00000002 does not exist.",
+                "00000001 | Anna Berger | balance 100.00 | overdraft limit 0.00 | open",
+            ],
+            output[1..]);
+    }
+
+    [Fact]
+    public void E2E07_1_Limit_IsSet()
+    {
+        var output = Session("open-balance 100.00 Anna Berger", "limit 00000001 500.00");
+
+        Assert.Equal("00000001 | Anna Berger | balance 100.00 | overdraft limit 500.00 | open", output[^1]);
+    }
+
+    [Fact]
+    public void E2E07_2_Limit_ReplacesPreviousLimit()
+    {
+        var output = Session("open-balance 100.00 Anna Berger", "limit 00000001 500.00", "limit 00000001 200.00");
+
+        Assert.Equal("00000001 | Anna Berger | balance 100.00 | overdraft limit 200.00 | open", output[^1]);
+    }
+
+    [Fact]
+    public void E2E07_3_LimitBelowBalance_KeepsLimit()
+    {
+        var output = Session(
+            "open-balance 100.00 Anna Berger",
+            "limit 00000001 500.00",
+            "withdraw 00000001 400.00",
+            "limit 00000001 299.99",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                "Error: Overdraft limit 299.99 does not cover balance -300.00 of account 00000001.",
+                "00000001 | Anna Berger | balance -300.00 | overdraft limit 500.00 | open",
+            ],
+            output[^2..]);
+    }
+
+    [Fact]
+    public void E2E07_4_InvalidLimit_KeepsLimit()
+    {
+        var output = Session(
+            "open Anna Berger",
+            "limit 00000001 500.00",
+            "limit 00000001 -0.01",
+            "limit 00000001 10.555",
+            "limit 00000001 10,50",
+            "limit 00000001 ten",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                "Error: Amount must not be negative.",
+                InvalidAmount,
+                InvalidAmount,
+                InvalidAmount,
+                "00000001 | Anna Berger | balance 0.00 | overdraft limit 500.00 | open",
+            ],
+            output[2..]);
+    }
+
+    [Fact]
+    public void E2E07_5_LimitOnClosedAccount_KeepsNoLimit()
+    {
+        var output = Session("open Anna Berger", "close 00000001", "limit 00000001 500.00", "show 00000001");
+
+        Assert.Equal(
+            ["Error: Account 00000001 is closed.", "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | closed"],
+            output[^2..]);
+    }
+
+    [Fact]
+    public void E2E07_6_LimitInvalidOrUnknownId_KeepsNoLimit()
+    {
+        var output = Session(
+            "open Anna Berger",
+            "limit 1234567 500.00",
+            "limit 00000000 500.00",
+            "limit 1234567a 500.00",
+            "limit 00000002 500.00",
+            "show 00000001");
+
+        Assert.Equal(
+            [
+                InvalidAccountId,
+                InvalidAccountId,
+                InvalidAccountId,
+                "Error: Account 00000002 does not exist.",
+                "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | open",
+            ],
+            output[1..]);
     }
 }

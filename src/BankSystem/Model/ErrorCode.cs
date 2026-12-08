@@ -7,6 +7,9 @@ public enum ErrorCode
     AccountNotFound,
     InvalidAmount,
     NegativeAmount,
+    AmountNotPositive,
     AccountClosed,
     BalanceNotZero,
+    OverdraftLimitExceeded,
+    LimitBelowBalance,
 }

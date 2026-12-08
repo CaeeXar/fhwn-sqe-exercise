@@ -86,4 +86,69 @@ public class BankIntegrationTests
 
         AssertRejected(ErrorCode.AccountNotFound, () => bank.GetAccount("00000002"));
     }
+
+    [Fact]
+    public void IT05_1_Deposit_StoresNewBalance()
+    {
+        bank.OpenAccount("Anna Berger", "100.00");
+
+        bank.Deposit("00000001", "50.25");
+
+        Assert.Equal(150.25m, Assert.Single(repository.FindAll()).Balance);
+    }
+
+    [Fact]
+    public void IT05_2_DepositOnClosedAccount_LeavesAccountUnchanged()
+    {
+        bank.OpenAccount("Anna Berger");
+        var closed = bank.CloseAccount("00000001");
+
+        AssertRejected(ErrorCode.AccountClosed, () => bank.Deposit("00000001", "10.00"));
+
+        Assert.Equal(closed, Assert.Single(repository.FindAll()));
+    }
+
+    [Fact]
+    public void IT06_1_WithdrawalWithinLimit_StoresNewBalance()
+    {
+        bank.OpenAccount("Anna Berger", "100.00");
+        bank.SetOverdraftLimit("00000001", "200.00");
+
+        bank.Withdraw("00000001", "300.00");
+
+        Assert.Equal(-200.00m, Assert.Single(repository.FindAll()).Balance);
+    }
+
+    [Fact]
+    public void IT06_2_WithdrawalBeyondLimit_LeavesAccountUnchanged()
+    {
+        bank.OpenAccount("Anna Berger", "100.00");
+        var account = bank.SetOverdraftLimit("00000001", "200.00");
+
+        AssertRejected(ErrorCode.OverdraftLimitExceeded, () => bank.Withdraw("00000001", "300.01"));
+
+        Assert.Equal(account, Assert.Single(repository.FindAll()));
+    }
+
+    [Fact]
+    public void IT07_1_Limit_StoresNewLimit()
+    {
+        bank.OpenAccount("Anna Berger");
+
+        bank.SetOverdraftLimit("00000001", "500.00");
+
+        Assert.Equal(500.00m, Assert.Single(repository.FindAll()).OverdraftLimit);
+    }
+
+    [Fact]
+    public void IT07_2_LimitBelowBalance_LeavesAccountUnchanged()
+    {
+        bank.OpenAccount("Anna Berger");
+        bank.SetOverdraftLimit("00000001", "500.00");
+        var account = bank.Withdraw("00000001", "300.00");
+
+        AssertRejected(ErrorCode.LimitBelowBalance, () => bank.SetOverdraftLimit("00000001", "299.99"));
+
+        Assert.Equal(account, Assert.Single(repository.FindAll()));
+    }
 }

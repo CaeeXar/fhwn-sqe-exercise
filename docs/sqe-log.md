@@ -100,3 +100,11 @@
 - Participants: Samuel Erdö
 - Findings: the threshold of coverlet applies to each module, so `BankSystem` and `BankSystem.Cli` must each reach 100 % · checked with a run of only the integration tests, which fails as expected
 - Outcome: workflow `.github/workflows/test.yml` runs all tests and fails below 100 % line coverage of the unit tests
+
+## 2026-12-08 · Implementation · US-05 to US-07
+
+- Method: test-first implementation along the test design (deck 03, p. 7): tests written against stubs of `Deposit`, `Withdraw` and `SetOverdraftLimit` and run red (148 of 148 new cases failing), then implemented; regression with `dotnet test`
+- Object: US-05 to US-07, with E2E-04.2 and the case -10.00 of E2E-03.2
+- Participants: Samuel Erdö
+- Findings: no defects; first run after the implementation passed · no deviations from the design · UT-01.12 changed: the expected usage lists `deposit`, `withdraw` and `limit`, so its 8 cases were red until the CLI was extended · the usage still lacks `customer-report` and `bank-report`, which follow with US-08 and US-09
+- Outcome: 60 unit tests (220 cases), 14 integration tests, 33 end-to-end tests (35 cases), all passed; line and branch coverage of `BankSystem` and `BankSystem.Cli` 100 % (134 lines, 64 branches), by the unit tests alone and by all tests; all planned end-to-end tests of US-01 to US-07 run, so every acceptance criterion of US-03 and US-04 now has an end-to-end test

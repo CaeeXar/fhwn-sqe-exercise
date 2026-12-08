@@ -14,6 +14,9 @@ public static class Cli
         "  open-balance <initial balance> <customer name>",
         "  show <account id>",
         "  close <account id>",
+        "  deposit <account id> <amount>",
+        "  withdraw <account id> <amount>",
+        "  limit <account id> <overdraft limit>",
         "  exit",
     ];
 
@@ -48,6 +51,9 @@ public static class Cli
         ["open-balance", var amount, ..] => [FormatAccount(bank.OpenAccount(CustomerName(line, 2), amount))],
         ["show", var accountId] => [FormatAccount(bank.GetAccount(accountId))],
         ["close", var accountId] => [FormatAccount(bank.CloseAccount(accountId))],
+        ["deposit", var accountId, var amount] => [FormatAccount(bank.Deposit(accountId, amount))],
+        ["withdraw", var accountId, var amount] => [FormatAccount(bank.Withdraw(accountId, amount))],
+        ["limit", var accountId, var limit] => [FormatAccount(bank.SetOverdraftLimit(accountId, limit))],
         _ => Usage,
     };
 
