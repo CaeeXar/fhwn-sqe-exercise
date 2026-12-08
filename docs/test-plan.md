@@ -26,6 +26,7 @@ Techniques from deck 03, p. 3, and deck 05.
 | ------- | --------- | ----- |
 | Amounts: initial balance, deposit, withdrawal, overdraft limit (REQ-03, REQ-13, REQ-15, REQ-18, REQ-30) | Equivalence classes and boundary values (below, at and above each boundary), special value 0.00 | deck 05, p. 18 |
 | Account ID (REQ-04 to REQ-06) | Special values: 00000000, 00000001, 99999999, 7 and 9 digits, non-digits, ID that does not exist | deck 05, p. 18 |
+| Customer names (REQ-07, REQ-08, REQ-10) | Equivalence classes and special values, including the system culture | deck 05, p. 18 |
 | Withdrawal and overdraft limit (REQ-16, REQ-19) | Decision table (conditions: balance, amount, limit; actions: execute, reject), then boundary values per variant | deck 05, p. 19–23 |
 | Account lifecycle: not existing, open, closed (REQ-20 to REQ-22) | State diagram, state transition tree, expectation matrix including forbidden transitions such as a deposit on a closed account | deck 05, p. 10–15 |
 | Account storage DES-05 (REQ-36) | Model of containers: new is empty, added is found, update replaces, unknown ID returns nothing | deck 05, p. 17 |

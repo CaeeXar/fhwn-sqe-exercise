@@ -16,5 +16,6 @@ Team: Samuel Erdö, Servet-can Simsek
 | [docs/architecture.md](docs/architecture.md)     | Modules, interfaces, testability and decision records       |
 | [docs/design.md](docs/design.md)                 | Classes, account states, commands, design per user story and design changes |
 | [docs/test-plan.md](docs/test-plan.md)           | Test levels, design techniques, entry and exit criteria     |
+| [docs/test-design.md](docs/test-design.md)       | Test models per technique and planned tests per user story  |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirements, user stories, design and commits against tests |
 | [docs/sqe-log.md](docs/sqe-log.md)               | SQE actions with outcome, difficulties and learnings        |

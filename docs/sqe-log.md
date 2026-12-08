@@ -76,3 +76,11 @@
 
 - Difficulties: Deciding what counts as one end-to-end test for the KPI, and which test level checks that a rejection writes nothing.
 - Learnings: Observation and control points defined in the architecture made the test levels almost a direct translation.
+
+## 2026-12-08 · Implementation · Test design
+
+- Method: equivalence classes, boundary and special values (deck 05, p. 18), decision tables with boundary values per rule (deck 05, p. 19–23), state transition tree and expectation matrix (deck 05, p. 10–15), model of containers (deck 05, p. 17), use case with main and alternative scenarios (deck 05, p. 5–9)
+- Object: US-01 to US-09
+- Participants: Samuel Erdö
+- Findings: cases the acceptance criteria do not contain · customer report with an empty name (`EmptyCustomerName` in the architecture, no criterion in US-08; REQ-07 now mapped to US-08) · amount `-0.00` · system culture de-DE for amounts and tr-TR for customer names · `FindAll()` in any order for ID assignment and reports · decision table boundaries: withdrawal to exactly 0.00 and to exactly minus the limit, limit exactly covering a negative balance, limit 0.00 with a negative balance · invalid amount on a closed or not existing account (check order) · no upper boundary for amounts: an entered amount outside the range of `decimal` is now rejected with `InvalidAmount`, an overflow of a balance is not handled ([architecture.md](architecture.md#cross-cutting-concerns)) · CLI: several spaces between arguments and lines of only spaces were not defined
+- Outcome: [test-design.md](test-design.md) with 69 unit, 17 integration and 40 end-to-end tests (126); [traceability-matrix.md](traceability-matrix.md) rebuilt as one matrix per user story; 2 design changes for the CLI in [design.md](design.md#design-changes); customer names added as test subject in [test-plan.md](test-plan.md#test-case-design-techniques)
