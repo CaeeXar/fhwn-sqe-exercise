@@ -17,6 +17,8 @@ public static class Cli
         "  deposit <account id> <amount>",
         "  withdraw <account id> <amount>",
         "  limit <account id> <overdraft limit>",
+        "  customer-report <customer name>",
+        "  bank-report",
         "  exit",
     ];
 
@@ -54,6 +56,8 @@ public static class Cli
         ["deposit", var accountId, var amount] => [FormatAccount(bank.Deposit(accountId, amount))],
         ["withdraw", var accountId, var amount] => [FormatAccount(bank.Withdraw(accountId, amount))],
         ["limit", var accountId, var limit] => [FormatAccount(bank.SetOverdraftLimit(accountId, limit))],
+        ["customer-report", ..] => FormatReport(bank.GetCustomerReport(CustomerName(line, 1))),
+        ["bank-report"] => FormatReport(bank.GetBankReport()),
         _ => Usage,
     };
 
@@ -66,6 +70,9 @@ public static class Cli
 
     private static string FormatAccount(Account account) =>
         $"{account.Id} | {account.CustomerName} | balance {FormatAmount(account.Balance)} | overdraft limit {FormatAmount(account.OverdraftLimit)} | {(account.IsClosed ? "closed" : "open")}";
+
+    private static string[] FormatReport(Report report) =>
+        [.. report.Accounts.Select(a => $"{a.Id} | {a.CustomerName} | {FormatAmount(a.Balance)}"), $"Total: {FormatAmount(report.Total)}"];
 
     private static string FormatAmount(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture);
 }

@@ -8,6 +8,19 @@ public class SessionTests
     private const string InvalidAccountId = "Error: Account ID must be 8 digits and not 00000000.";
     private const string InvalidAmount = "Error: Amount must be a number with \".\" and at most two decimals.";
     private const string NotPositiveAmount = "Error: Amount must be greater than 0.00.";
+    private const string AnnaBergerReport = "00000001 | Anna Berger | 100.00\n00000003 | Anna Berger | -30.50\nTotal: 69.50";
+
+    // Given part of AC-08.1 and AC-09.1, which differ only in the customer of the closed account 00000004.
+    private static string[] ReportAccounts(string closedAccountCustomer) =>
+    [
+        "open-balance 100.00 Anna Berger",
+        "open-balance 50.00 Ben Huber",
+        "open Anna Berger",
+        "limit 00000003 30.50",
+        "withdraw 00000003 30.50",
+        $"open {closedAccountCustomer}",
+        "close 00000004",
+    ];
 
     // Runs the commands and "exit" in a new bank; returns the output of each command.
     private static string[] Session(params string[] commands)
@@ -418,5 +431,61 @@ public class SessionTests
                 "00000001 | Anna Berger | balance 0.00 | overdraft limit 0.00 | open",
             ],
             output[1..]);
+    }
+
+    [Fact]
+    public void E2E08_1_CustomerReport_ListsOpenAccountsWithTotal()
+    {
+        var output = Session([.. ReportAccounts("Anna Berger"), "customer-report Anna Berger"]);
+
+        Assert.Equal(AnnaBergerReport, output[^1]);
+    }
+
+    [Fact]
+    public void E2E08_2_CustomerReportInOtherCaseWithSpaces_GivesSameReport()
+    {
+        var output = Session([.. ReportAccounts("Anna Berger"), "customer-report   anna berger  "]);
+
+        Assert.Equal(AnnaBergerReport, output[^1]);
+    }
+
+    [Fact]
+    public void E2E08_3_CustomerReportWithOnlyClosedAccount_ListsNoAccount()
+    {
+        var output = Session("open Anna Berger", "close 00000001", "customer-report Anna Berger");
+
+        Assert.Equal("Total: 0.00", output[^1]);
+    }
+
+    [Fact]
+    public void E2E08_4_CustomerReportForUnknownCustomer_DisplaysError()
+    {
+        var output = Session("open Anna Berger", "customer-report Clara Novak");
+
+        Assert.Equal("Error: No account was opened for customer Clara Novak.", output[^1]);
+    }
+
+    [Fact]
+    public void E2E09_1_BankReport_ListsOpenAccountsWithTotal()
+    {
+        var output = Session([.. ReportAccounts("Ben Huber"), "bank-report"]);
+
+        Assert.Equal(
+            "00000001 | Anna Berger | 100.00\n00000002 | Ben Huber | 50.00\n00000003 | Anna Berger | -30.50\nTotal: 119.50",
+            output[^1]);
+    }
+
+    [Fact]
+    public void E2E09_2_BankReportOfCents_IsExact()
+    {
+        var output = Session("open-balance 0.10 Anna Berger", "open-balance 0.20 Ben Huber", "bank-report");
+
+        Assert.Equal("00000001 | Anna Berger | 0.10\n00000002 | Ben Huber | 0.20\nTotal: 0.30", output[^1]);
+    }
+
+    [Fact]
+    public void E2E09_3_BankReportOfEmptyBank_ListsNoAccount()
+    {
+        Assert.Equal(["Total: 0.00"], Session("bank-report"));
     }
 }

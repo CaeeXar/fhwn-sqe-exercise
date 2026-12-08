@@ -51,11 +51,31 @@ public class Bank(IAccountRepository repository) : IBank
         return Update(account with { OverdraftLimit = overdraftLimit });
     }
 
+    public Report GetCustomerReport(string customerName)
+    {
+        var name = TrimmedName(customerName);
+        var accounts = repository.FindAll().Where(a => IsCustomer(a, name)).ToList();
+        if (accounts.Count == 0)
+            throw new BankException(ErrorCode.UnknownCustomer, $"No account was opened for customer {name}.");
+        return ReportOf(accounts);
+    }
+
+    public Report GetBankReport() => ReportOf(repository.FindAll());
+
+    private static Report ReportOf(IEnumerable<Account> accounts)
+    {
+        var open = accounts.Where(a => !a.IsClosed).OrderBy(a => a.Id, StringComparer.Ordinal).ToList();
+        return new Report(open, open.Sum(a => a.Balance));
+    }
+
+    private static bool IsCustomer(Account account, string name) =>
+        string.Equals(account.CustomerName, name, StringComparison.OrdinalIgnoreCase);
+
     private Account Open(string name, decimal balance)
     {
         var accounts = repository.FindAll();
         var lastId = accounts.Select(a => int.Parse(a.Id, CultureInfo.InvariantCulture)).DefaultIfEmpty().Max();
-        var customer = accounts.FirstOrDefault(a => string.Equals(a.CustomerName, name, StringComparison.OrdinalIgnoreCase));
+        var customer = accounts.FirstOrDefault(a => IsCustomer(a, name));
         var account = new Account((lastId + 1).ToString("D8", CultureInfo.InvariantCulture), customer?.CustomerName ?? name, balance, 0m, false);
         repository.Add(account);
         return account;

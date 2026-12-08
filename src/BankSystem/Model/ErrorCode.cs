@@ -12,4 +12,5 @@ public enum ErrorCode
     BalanceNotZero,
     OverdraftLimitExceeded,
     LimitBelowBalance,
+    UnknownCustomer,
 }

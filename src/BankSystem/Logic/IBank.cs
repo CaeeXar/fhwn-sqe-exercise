@@ -11,4 +11,6 @@ public interface IBank
     Account Deposit(string accountId, string amount);
     Account Withdraw(string accountId, string amount);
     Account SetOverdraftLimit(string accountId, string limit);
+    Report GetCustomerReport(string customerName);
+    Report GetBankReport();
 }

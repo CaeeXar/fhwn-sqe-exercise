@@ -108,3 +108,16 @@
 - Participants: Samuel Erdö
 - Findings: no defects; first run after the implementation passed · no deviations from the design · UT-01.12 changed: the expected usage lists `deposit`, `withdraw` and `limit`, so its 8 cases were red until the CLI was extended · the usage still lacks `customer-report` and `bank-report`, which follow with US-08 and US-09
 - Outcome: 60 unit tests (220 cases), 14 integration tests, 33 end-to-end tests (35 cases), all passed; line and branch coverage of `BankSystem` and `BankSystem.Cli` 100 % (134 lines, 64 branches), by the unit tests alone and by all tests; all planned end-to-end tests of US-01 to US-07 run, so every acceptance criterion of US-03 and US-04 now has an end-to-end test
+
+## 2026-12-08 · Implementation · US-08 and US-09
+
+- Method: test-first implementation along the test design (deck 03, p. 7): tests written against stubs of `GetCustomerReport` and `GetBankReport` and run red (30 of 30 new cases failing), then implemented; regression with `dotnet test`
+- Object: US-08 and US-09, with the `customer-report` cases of UT-01.11
+- Participants: Samuel Erdö
+- Findings: no defects; first run after the implementation passed · one deviation: `FormatReport` returns the report lines instead of one string, entered in [design.md](design.md#design-changes) · UT-01.12 changed: the expected usage lists `customer-report` and `bank-report`, so its 8 cases were red until the CLI was extended; its case `bank-report x` now checks the number of arguments instead of an unknown command · UT-01.11 got the cases `customer-report` with and without spaces
+- Outcome: 69 unit tests (240 cases), 17 integration tests (17 cases), 40 end-to-end tests (42 cases), all passed; all 126 tests of [test-design.md](test-design.md#planned-tests) exist; line and branch coverage of `BankSystem` and `BankSystem.Cli` 100 % (153 lines, 70 branches), by the unit tests alone and by all tests; every acceptance criterion is now shown by a passing end-to-end test
+
+## 2026-12-08 · Implementation · Difficulties and learnings
+
+- Difficulties: Cutting the implementation by user story left US-03 and US-04 without two end-to-end tests until the package with limit and withdraw.
+- Learnings: In the first package five repository test cases were never seen failing because the class existed before its tests; from the second package on every new test was run red before the implementation.

@@ -14,6 +14,18 @@ public class BankIntegrationTests
     private static void AssertRejected(ErrorCode code, Action operation) =>
         Assert.Equal(code, Assert.Throws<BankException>(operation).Code);
 
+    // Accounts of AC-08.1 and AC-09.1, which differ only in the customer of the closed account 00000004.
+    private void OpenReportAccounts(string closedAccountCustomer)
+    {
+        bank.OpenAccount("Anna Berger", "100.00");
+        bank.OpenAccount("Ben Huber", "50.00");
+        bank.OpenAccount("Anna Berger");
+        bank.SetOverdraftLimit("00000003", "30.50");
+        bank.Withdraw("00000003", "30.50");
+        bank.OpenAccount(closedAccountCustomer);
+        bank.CloseAccount("00000004");
+    }
+
     [Fact]
     public void IT01_1_SecondOpeningForSameCustomer_GetsNextIdAndSameName()
     {
@@ -150,5 +162,43 @@ public class BankIntegrationTests
         AssertRejected(ErrorCode.LimitBelowBalance, () => bank.SetOverdraftLimit("00000001", "299.99"));
 
         Assert.Equal(account, Assert.Single(repository.FindAll()));
+    }
+
+    [Fact]
+    public void IT08_1_CustomerReport_ListsOpenAccountsOfCustomer()
+    {
+        OpenReportAccounts("Anna Berger");
+
+        var report = bank.GetCustomerReport("Anna Berger");
+
+        Assert.Equal(
+            [new Account("00000001", "Anna Berger", 100.00m, 0m, false), new Account("00000003", "Anna Berger", -30.50m, 30.50m, false)],
+            report.Accounts);
+        Assert.Equal(69.50m, report.Total);
+    }
+
+    [Fact]
+    public void IT08_2_CustomerReportForUnknownName_IsRejected()
+    {
+        bank.OpenAccount("Anna Berger");
+
+        AssertRejected(ErrorCode.UnknownCustomer, () => bank.GetCustomerReport("Clara Novak"));
+    }
+
+    [Fact]
+    public void IT09_1_BankReport_ListsAllOpenAccounts()
+    {
+        OpenReportAccounts("Ben Huber");
+
+        var report = bank.GetBankReport();
+
+        Assert.Equal(
+            [
+                new Account("00000001", "Anna Berger", 100.00m, 0m, false),
+                new Account("00000002", "Ben Huber", 50.00m, 0m, false),
+                new Account("00000003", "Anna Berger", -30.50m, 30.50m, false),
+            ],
+            report.Accounts);
+        Assert.Equal(119.50m, report.Total);
     }
 }
