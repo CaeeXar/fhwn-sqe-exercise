@@ -92,3 +92,9 @@ Test case columns are added with docs/test-design.md.
 | AC-09.1          |
 | AC-09.2          |
 | AC-09.3          |
+| **Design**       |
+| DES-01           |
+| DES-02           |
+| DES-03           |
+| DES-04           |
+| DES-05           |

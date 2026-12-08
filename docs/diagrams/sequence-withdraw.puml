@@ -1,0 +1,26 @@
+@startuml sequence-withdraw
+title Withdraw money (US-06)
+hide footbox
+
+actor "Bank employee" as User
+participant "CLI\nDES-01" as Cli
+participant "Bank\nDES-03" as Bank
+participant "IAccountRepository\nDES-04" as Repo
+
+User -> Cli : withdraw: account ID, amount (text)
+Cli -> Bank : Withdraw(accountId, amount)
+Bank -> Bank : check account ID format
+Bank -> Repo : FindById(accountId)
+Repo --> Bank : account
+Bank -> Bank : check amount format and value,\naccount open
+
+alt balance - amount >= -overdraft limit
+  Bank -> Repo : Update(account with new balance)
+  Bank --> Cli : account with new balance
+  Cli --> User : new balance
+else balance - amount < -overdraft limit
+  Bank --> Cli : BankException(OverdraftLimitExceeded)
+  note over Repo : no Update:\ndata unchanged (REQ-35)
+  Cli --> User : error message
+end
+@enduml
