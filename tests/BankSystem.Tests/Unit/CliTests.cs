@@ -15,6 +15,9 @@ public class CliTests
           open-balance <initial balance> <customer name>
           show <account id>
           close <account id>
+          deposit <account id> <amount>
+          withdraw <account id> <amount>
+          limit <account id> <overdraft limit>
           exit
 
         """.ReplaceLineEndings("\n");
@@ -175,5 +178,38 @@ public class CliTests
         {
             CultureInfo.CurrentCulture = culture;
         }
+    }
+
+    [Theory]
+    [InlineData("deposit 00000001 10.00")]
+    [InlineData("deposit   00000001  10.00  ")]
+    public void UT05_8_Deposit_CallsDepositWithIdAndAmount(string line)
+    {
+        bank.Deposit("00000001", "10.00").Returns(Anna with { Balance = 10.00m });
+
+        Assert.Equal("> 00000001 | Anna Berger | balance 10.00 | overdraft limit 0.00 | open\n> ", Run(line));
+        bank.Received(1).Deposit("00000001", "10.00");
+    }
+
+    [Theory]
+    [InlineData("withdraw 00000001 10.00")]
+    [InlineData("withdraw   00000001  10.00  ")]
+    public void UT06_10_Withdraw_CallsWithdrawWithIdAndAmount(string line)
+    {
+        bank.Withdraw("00000001", "10.00").Returns(Anna with { Balance = -10.00m, OverdraftLimit = 50.00m });
+
+        Assert.Equal("> 00000001 | Anna Berger | balance -10.00 | overdraft limit 50.00 | open\n> ", Run(line));
+        bank.Received(1).Withdraw("00000001", "10.00");
+    }
+
+    [Theory]
+    [InlineData("limit 00000001 500.00")]
+    [InlineData("limit   00000001  500.00  ")]
+    public void UT07_8_Limit_CallsSetOverdraftLimitWithIdAndLimit(string line)
+    {
+        bank.SetOverdraftLimit("00000001", "500.00").Returns(Anna with { OverdraftLimit = 500.00m });
+
+        Assert.Equal("> 00000001 | Anna Berger | balance 0.00 | overdraft limit 500.00 | open\n> ", Run(line));
+        bank.Received(1).SetOverdraftLimit("00000001", "500.00");
     }
 }

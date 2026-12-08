@@ -32,8 +32,8 @@ public class BankTests
         repository.DidNotReceive().Update(Arg.Any<Account>());
     }
 
-    private static Account Open(string id, string name = "Anna Berger", decimal balance = 0m) =>
-        new(id, name, balance, 0m, false);
+    private static Account Open(string id, string name = "Anna Berger", decimal balance = 0m, decimal limit = 0m) =>
+        new(id, name, balance, limit, false);
 
     private static Account Closed(string id, string name = "Anna Berger") => new(id, name, 0m, 0m, true);
 
@@ -57,6 +57,70 @@ public class BankTests
     };
 
     public static TheoryData<decimal> NonZeroBalances => new() { 25.00m, 0.01m, -0.01m, -10.00m };
+
+    public static TheoryData<string> InvalidAccountIds => new()
+    {
+        "00000000", "1234567", "123456789", "1234567a", "-1234567", " 1234567", "", "１２３４５６７８",
+    };
+
+    public static TheoryData<string, string> UnknownAccountIds => new()
+    {
+        { "99999999", "10.00" },
+        { "00000002", "10.00" },
+        { "00000002", "ten" },
+    };
+
+    public static TheoryData<string> InvalidAmounts => new()
+    {
+        "10.555", "10,50", "1,000.00", "ten", "", "+10.00", " 10.00", "1 000", "10.", ".50", "１０.５０",
+        "79228162514264337593543950336", "-79228162514264337593543950336",
+    };
+
+    public static TheoryData<string> NotPositiveAmounts => new() { "0.00", "-0.00", "-0.01", "-5.00" };
+
+    public static TheoryData<decimal, string, decimal> Deposits => new()
+    {
+        { 100.00m, "0.01", 100.01m },
+        { 100.00m, "10", 110.00m },
+        { 100.00m, "10.5", 110.50m },
+        { 100.00m, "50.25", 150.25m },
+        { 0.10m, "0.20", 0.30m },
+        { -120.00m, "50.25", -69.75m },
+    };
+
+    public static TheoryData<string, decimal> WithdrawalsWithinBalance => new()
+    {
+        { "0.01", 99.99m },
+        { "40", 60.00m },
+        { "40.5", 59.50m },
+        { "100.00", 0.00m },
+    };
+
+    public static TheoryData<decimal, string, decimal> WithdrawalsWithinLimit => new()
+    {
+        { 100.00m, "100.01", -0.01m },
+        { 100.00m, "300.00", -200.00m },
+        { -150.00m, "50.00", -200.00m },
+    };
+
+    public static TheoryData<decimal, string> WithdrawalsBeyondLimit => new()
+    {
+        { 100.00m, "300.01" },
+        { -200.00m, "0.01" },
+    };
+
+    public static TheoryData<decimal, decimal, string, decimal> CoveringLimits => new()
+    {
+        { 100.00m, 0.00m, "500.00", 500.00m },
+        { 100.00m, 0.00m, "500", 500.00m },
+        { 100.00m, 500.00m, "200.00", 200.00m },
+        { 100.00m, 500.00m, "200.5", 200.50m },
+        { 100.00m, 500.00m, "0.00", 0.00m },
+        { 100.00m, 500.00m, "-0.00", 0.00m },
+        { 100.00m, 0.00m, "0.01", 0.01m },
+        { -300.00m, 500.00m, "300.00", 300.00m },
+        { -300.00m, 500.00m, "300.01", 300.01m },
+    };
 
     [Fact]
     public void UT01_1_OpenInEmptyBank_GivesFirstAccountWithTrimmedName()
@@ -263,5 +327,232 @@ public class BankTests
         GivenAccounts(Open("00000001"));
 
         AssertRejected(ErrorCode.AccountNotFound, () => bank.GetAccount(accountId));
+    }
+
+    [Theory]
+    [MemberData(nameof(Deposits))]
+    public void UT05_1_PositiveDeposit_IsAdded(decimal balance, string amount, decimal expected)
+    {
+        GivenAccounts(Open("00000001", balance: balance));
+
+        var account = bank.Deposit("00000001", amount);
+
+        Assert.Equal(Open("00000001", balance: expected), account);
+        repository.Received(1).Update(account);
+    }
+
+    [Theory]
+    [MemberData(nameof(NotPositiveAmounts))]
+    public void UT05_2_DepositNotPositive_IsRejected(string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.AmountNotPositive, () => bank.Deposit("00000001", amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAmounts))]
+    public void UT05_3_InvalidDepositAmount_IsRejected(string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.InvalidAmount, () => bank.Deposit("00000001", amount));
+    }
+
+    [Fact]
+    public void UT05_4_DepositUnderGermanCulture_IsParsedWithPoint()
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+        try
+        {
+            Assert.Equal(110.50m, bank.Deposit("00000001", "10.50").Balance);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Theory]
+    [InlineData("10.00")]
+    [InlineData("ten")]
+    public void UT05_5_DepositOnClosedAccount_IsRejected(string amount)
+    {
+        GivenAccounts(Closed("00000001"));
+
+        AssertRejected(ErrorCode.AccountClosed, () => bank.Deposit("00000001", amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAccountIds))]
+    public void UT05_6_DepositInvalidAccountId_IsRejected(string accountId)
+    {
+        AssertRejected(ErrorCode.InvalidAccountId, () => bank.Deposit(accountId, "10.00"));
+        repository.DidNotReceive().FindById(Arg.Any<string>());
+    }
+
+    [Theory]
+    [MemberData(nameof(UnknownAccountIds))]
+    public void UT05_7_DepositUnknownAccount_IsRejected(string accountId, string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.AccountNotFound, () => bank.Deposit(accountId, amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(WithdrawalsWithinBalance))]
+    public void UT06_1_WithdrawalWithinBalance_IsSubtracted(string amount, decimal expected)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        var account = bank.Withdraw("00000001", amount);
+
+        Assert.Equal(Open("00000001", balance: expected), account);
+        repository.Received(1).Update(account);
+    }
+
+    [Fact]
+    public void UT06_2_WithdrawalBeyondBalanceWithoutLimit_IsRejected()
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.OverdraftLimitExceeded, () => bank.Withdraw("00000001", "100.01"));
+    }
+
+    [Theory]
+    [MemberData(nameof(WithdrawalsWithinLimit))]
+    public void UT06_3_WithdrawalWithinLimit_IsSubtracted(decimal balance, string amount, decimal expected)
+    {
+        GivenAccounts(Open("00000001", balance: balance, limit: 200.00m));
+
+        var account = bank.Withdraw("00000001", amount);
+
+        Assert.Equal(Open("00000001", balance: expected, limit: 200.00m), account);
+        repository.Received(1).Update(account);
+    }
+
+    [Theory]
+    [MemberData(nameof(WithdrawalsBeyondLimit))]
+    public void UT06_4_WithdrawalBeyondLimit_IsRejected(decimal balance, string amount)
+    {
+        GivenAccounts(Open("00000001", balance: balance, limit: 200.00m));
+
+        AssertRejected(ErrorCode.OverdraftLimitExceeded, () => bank.Withdraw("00000001", amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(NotPositiveAmounts))]
+    public void UT06_5_WithdrawalNotPositive_IsRejected(string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.AmountNotPositive, () => bank.Withdraw("00000001", amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAmounts))]
+    public void UT06_6_InvalidWithdrawalAmount_IsRejected(string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.InvalidAmount, () => bank.Withdraw("00000001", amount));
+    }
+
+    [Theory]
+    [InlineData("10.00")]
+    [InlineData("ten")]
+    public void UT06_7_WithdrawalFromClosedAccount_IsRejected(string amount)
+    {
+        GivenAccounts(Closed("00000001"));
+
+        AssertRejected(ErrorCode.AccountClosed, () => bank.Withdraw("00000001", amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAccountIds))]
+    public void UT06_8_WithdrawalInvalidAccountId_IsRejected(string accountId)
+    {
+        AssertRejected(ErrorCode.InvalidAccountId, () => bank.Withdraw(accountId, "10.00"));
+        repository.DidNotReceive().FindById(Arg.Any<string>());
+    }
+
+    [Theory]
+    [MemberData(nameof(UnknownAccountIds))]
+    public void UT06_9_WithdrawalUnknownAccount_IsRejected(string accountId, string amount)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m));
+
+        AssertRejected(ErrorCode.AccountNotFound, () => bank.Withdraw(accountId, amount));
+    }
+
+    [Theory]
+    [MemberData(nameof(CoveringLimits))]
+    public void UT07_1_LimitCoveringBalance_ReplacesPreviousLimit(decimal balance, decimal oldLimit, string limit, decimal expected)
+    {
+        GivenAccounts(Open("00000001", balance: balance, limit: oldLimit));
+
+        var account = bank.SetOverdraftLimit("00000001", limit);
+
+        Assert.Equal(Open("00000001", balance: balance, limit: expected), account);
+        repository.Received(1).Update(account);
+    }
+
+    [Theory]
+    [InlineData("299.99")]
+    [InlineData("0.00")]
+    public void UT07_2_LimitBelowBalance_IsRejected(string limit)
+    {
+        GivenAccounts(Open("00000001", balance: -300.00m, limit: 500.00m));
+
+        AssertRejected(ErrorCode.LimitBelowBalance, () => bank.SetOverdraftLimit("00000001", limit));
+    }
+
+    [Theory]
+    [InlineData("-0.01")]
+    [InlineData("-500.00")]
+    public void UT07_3_NegativeLimit_IsRejected(string limit)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m, limit: 500.00m));
+
+        AssertRejected(ErrorCode.NegativeAmount, () => bank.SetOverdraftLimit("00000001", limit));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAmounts))]
+    public void UT07_4_InvalidLimit_IsRejected(string limit)
+    {
+        GivenAccounts(Open("00000001", balance: 100.00m, limit: 500.00m));
+
+        AssertRejected(ErrorCode.InvalidAmount, () => bank.SetOverdraftLimit("00000001", limit));
+    }
+
+    [Theory]
+    [InlineData("500.00")]
+    [InlineData("ten")]
+    public void UT07_5_LimitOnClosedAccount_IsRejected(string limit)
+    {
+        GivenAccounts(Closed("00000001"));
+
+        AssertRejected(ErrorCode.AccountClosed, () => bank.SetOverdraftLimit("00000001", limit));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidAccountIds))]
+    public void UT07_6_LimitInvalidAccountId_IsRejected(string accountId)
+    {
+        AssertRejected(ErrorCode.InvalidAccountId, () => bank.SetOverdraftLimit(accountId, "500.00"));
+        repository.DidNotReceive().FindById(Arg.Any<string>());
+    }
+
+    [Theory]
+    [MemberData(nameof(UnknownAccountIds))]
+    public void UT07_7_LimitUnknownAccount_IsRejected(string accountId, string limit)
+    {
+        GivenAccounts(Open("00000001"));
+
+        AssertRejected(ErrorCode.AccountNotFound, () => bank.SetOverdraftLimit(accountId, limit));
     }
 }

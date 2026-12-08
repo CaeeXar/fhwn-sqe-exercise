@@ -12,24 +12,43 @@ public class Bank(IAccountRepository repository) : IBank
     public Account OpenAccount(string customerName, string initialBalance)
     {
         var name = TrimmedName(customerName);
-        var balance = ParseAmount(initialBalance);
-        if (balance < 0m)
-            throw new BankException(ErrorCode.NegativeAmount, "Amount must not be negative.");
-        return Open(name, balance);
+        return Open(name, NonNegativeAmount(initialBalance));
     }
 
     public Account GetAccount(string accountId) => Find(accountId);
 
     public Account CloseAccount(string accountId)
     {
-        var account = Find(accountId);
-        if (account.IsClosed)
-            throw new BankException(ErrorCode.AccountClosed, $"Account {account.Id} is closed.");
+        var account = FindOpen(accountId);
         if (account.Balance != 0m)
             throw new BankException(ErrorCode.BalanceNotZero, $"Account {account.Id} cannot be closed with balance {FormatAmount(account.Balance)}.");
-        var closed = account with { IsClosed = true };
-        repository.Update(closed);
-        return closed;
+        return Update(account with { IsClosed = true });
+    }
+
+    public Account Deposit(string accountId, string amount)
+    {
+        var account = FindOpen(accountId);
+        return Update(account with { Balance = account.Balance + PositiveAmount(amount) });
+    }
+
+    public Account Withdraw(string accountId, string amount)
+    {
+        var account = FindOpen(accountId);
+        var balance = account.Balance - PositiveAmount(amount);
+        if (balance < -account.OverdraftLimit)
+            throw new BankException(ErrorCode.OverdraftLimitExceeded,
+                $"Withdrawal exceeds the overdraft limit of account {account.Id}: balance {FormatAmount(account.Balance)}, overdraft limit {FormatAmount(account.OverdraftLimit)}.");
+        return Update(account with { Balance = balance });
+    }
+
+    public Account SetOverdraftLimit(string accountId, string limit)
+    {
+        var account = FindOpen(accountId);
+        var overdraftLimit = NonNegativeAmount(limit);
+        if (account.Balance < -overdraftLimit)
+            throw new BankException(ErrorCode.LimitBelowBalance,
+                $"Overdraft limit {FormatAmount(overdraftLimit)} does not cover balance {FormatAmount(account.Balance)} of account {account.Id}.");
+        return Update(account with { OverdraftLimit = overdraftLimit });
     }
 
     private Account Open(string name, decimal balance)
@@ -50,6 +69,18 @@ public class Bank(IAccountRepository repository) : IBank
             ?? throw new BankException(ErrorCode.AccountNotFound, $"Account {accountId} does not exist.");
     }
 
+    private Account FindOpen(string accountId)
+    {
+        var account = Find(accountId);
+        return account.IsClosed ? throw new BankException(ErrorCode.AccountClosed, $"Account {account.Id} is closed.") : account;
+    }
+
+    private Account Update(Account account)
+    {
+        repository.Update(account);
+        return account;
+    }
+
     private static string TrimmedName(string customerName)
     {
         var name = customerName.Trim();
@@ -63,6 +94,18 @@ public class Bank(IAccountRepository repository) : IBank
             || !decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount))
             throw new BankException(ErrorCode.InvalidAmount, "Amount must be a number with \".\" and at most two decimals.");
         return amount;
+    }
+
+    private static decimal NonNegativeAmount(string text)
+    {
+        var amount = ParseAmount(text);
+        return amount < 0m ? throw new BankException(ErrorCode.NegativeAmount, "Amount must not be negative.") : amount;
+    }
+
+    private static decimal PositiveAmount(string text)
+    {
+        var amount = ParseAmount(text);
+        return amount > 0m ? amount : throw new BankException(ErrorCode.AmountNotPositive, "Amount must be greater than 0.00.");
     }
 
     private static string FormatAmount(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture);
