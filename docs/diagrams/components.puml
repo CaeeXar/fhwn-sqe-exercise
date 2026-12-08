@@ -1,0 +1,33 @@
+@startuml components
+title Modules and interfaces
+skinparam componentStyle uml2
+skinparam nodesep 60
+skinparam ranksep 50
+
+actor "Bank employee" as User
+
+package "BankSystem.Cli" {
+  component "CLI\nDES-01" as Cli
+}
+
+package "BankSystem" {
+  rectangle "IBank\nDES-02" <<interface>> as IBank
+  component "Bank\nDES-03" as Bank
+  rectangle "IAccountRepository\nDES-04" <<interface>> as IRepo
+  component "InMemoryAccountRepository\nDES-05" as InMem
+}
+
+package "BankSystem.Tests" {
+  component "IBank mock" as BankMock
+  component "IAccountRepository mock" as RepoMock
+}
+
+User -down-> Cli : commands, output
+Cli -down-> IBank : uses
+Bank .up.|> IBank
+Bank -down-> IRepo : uses
+InMem .up.|> IRepo
+BankMock .left.|> IBank
+RepoMock .left.|> IRepo
+BankMock -[hidden]down- RepoMock
+@enduml
