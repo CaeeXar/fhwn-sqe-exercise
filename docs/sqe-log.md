@@ -84,3 +84,11 @@
 - Participants: Samuel Erdö
 - Findings: cases the acceptance criteria do not contain · customer report with an empty name (`EmptyCustomerName` in the architecture, no criterion in US-08; REQ-07 now mapped to US-08) · amount `-0.00` · system culture de-DE for amounts and tr-TR for customer names · `FindAll()` in any order for ID assignment and reports · decision table boundaries: withdrawal to exactly 0.00 and to exactly minus the limit, limit exactly covering a negative balance, limit 0.00 with a negative balance · invalid amount on a closed or not existing account (check order) · no upper boundary for amounts: an entered amount outside the range of `decimal` is now rejected with `InvalidAmount`, an overflow of a balance is not handled ([architecture.md](architecture.md#cross-cutting-concerns)) · CLI: several spaces between arguments and lines of only spaces were not defined
 - Outcome: [test-design.md](test-design.md) with 69 unit, 17 integration and 40 end-to-end tests (126); [traceability-matrix.md](traceability-matrix.md) rebuilt as one matrix per user story; 2 design changes for the CLI in [design.md](design.md#design-changes); customer names added as test subject in [test-plan.md](test-plan.md#test-case-design-techniques)
+
+## 2026-12-08 · Implementation · US-01 to US-04
+
+- Method: test-first implementation along the test design (deck 03, p. 7): tests written against empty `Bank` and `Cli` and run red (116 of 121 cases failing), then implemented; regression with `dotnet test`
+- Object: US-01 to US-04
+- Participants: Samuel Erdö
+- Findings: no defects; first run after the implementation passed · no deviations from the design · E2E-04.2 and the case -10.00 of E2E-03.2 need the commands `limit` and `withdraw` for their Given part and follow with US-06 and US-07; until then AC-04.2 and the case -10.00 of AC-03.2 have no end-to-end test · UT-01.11 gets its `customer-report` case with US-08 · the usage lists only the commands implemented so far
+- Outcome: 34 unit tests (98 cases), 8 integration tests, 15 of 16 planned end-to-end tests, all passed; line and branch coverage of `BankSystem` and `BankSystem.Cli` 100 % (99 lines, 52 branches), by the unit tests alone and by all tests

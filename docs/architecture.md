@@ -27,7 +27,7 @@ Source: [diagrams/components.puml](diagrams/components.puml)
 | DES-04 | `IAccountRepository` | Database interface: finds, adds and updates accounts. | REQ-04, REQ-31, REQ-36 |
 | DES-05 | `InMemoryAccountRepository` | Implements DES-04 in memory until the program exits. | REQ-36 |
 
-Projects: `BankSystem` (DES-02 to DES-05), `BankSystem.Cli` (DES-01, and the program entry that connects DES-01, DES-03 and DES-05), `BankSystem.Tests` (folders `Unit`, `Integration`, `EndToEnd`).
+Projects: `BankSystem` (DES-02 to DES-05), `BankSystem.Cli` (DES-01, and the program entry that connects DES-01, DES-03 and DES-05), `BankSystem.Tests` (folders `Unit`, `Integration`, `EndToEnd`). `BankSystem` has the folders `Model` (data types of DES-02), `Logic` (DES-02, DES-03) and `Data` (DES-04, DES-05).
 
 ## Interfaces
 
