@@ -121,3 +121,36 @@
 
 - Difficulties: Cutting the implementation by user story left US-03 and US-04 without two end-to-end tests until the package with limit and withdraw.
 - Learnings: In the first package five repository test cases were never seen failing because the class existed before its tests; from the second package on every new test was run red before the implementation.
+
+## 2026-12-12 · QA · Static code analysis
+
+- Method: static code analysis with the .NET code quality analyzers, rule set `latest-recommended` (`AnalysisLevel` in both project files): potential bugs and coding standards without running the code (deck 03, p. 41; deck 04, p. 36–37)
+- Object: `BankSystem` and `BankSystem.Cli`, 10 source files
+- Participants: Samuel Erdö
+- Findings: 0 warnings before and after enabling the rule set, so nothing fixed and no rule switched off; the code already passes culture and string comparison explicitly (CA1305, CA1310) · as a check that the analyzers run, one build with all rules (`latest-all`) gave 12 warnings, not adopted: CA1062 null checks of public parameters 8 (nullable reference types already exclude null), CA1032 standard exception constructors 3 (a `BankException` always needs an `ErrorCode`), CA1515 make `Cli` internal 1 (the tests call it)
+- Outcome: `dotnet build -warnaserror` with 0 warnings; the CI step "Build without warnings" fails the run on any warning; all tests pass, coverage unchanged at 100 %
+
+## 2026-12-12 · QA · Traceability check
+
+- Method: completeness check of the traceability matrix (deck 05, p. 16) against the exercise: every requirement, feature, design element and commit linked to tests, all code linked to a requirement
+- Object: [requirements.md](requirements.md), [user-stories.md](user-stories.md), [architecture.md](architecture.md), [test-design.md](test-design.md), [traceability-matrix.md](traceability-matrix.md), `src/`, `tests/`
+- Participants: Samuel Erdö
+- Findings: 0 gaps · REQ-01 to REQ-37, AC-01.1 to AC-09.3 (40) and DES-01 to DES-05 each have at least one x, every requirement is mapped to a user story · all 126 test columns have an x and a pull request number · the 126 test IDs of the test design and the 126 test methods match one to one, each in the folder of its level, and the covered items of each test are the same in test design and matrix · source files: `Cli` DES-01, `IBank` and the model types `Account`, `Report`, `ErrorCode`, `BankException` DES-02, `Bank` DES-03, `IAccountRepository` DES-04, `InMemoryAccountRepository` DES-05, `Program` REQ-37 · one open point kept as an assumption (Q-24)
+- Outcome: matrix unchanged; Q-24 recorded as assumption in [open-questions.md](open-questions.md) and [architecture.md](architecture.md#cross-cutting-concerns)
+
+## 2026-12-12 · QA · KPIs
+
+| KPI | Value | How counted |
+| --- | ----- | ----------- |
+| Final requirements | 37 | REQ-01 to REQ-37 in [requirements.md](requirements.md) |
+| User stories | 9 | US-01 to US-09 in [user-stories.md](user-stories.md) |
+| Unit tests | 69 | test methods in `tests/BankSystem.Tests/Unit`: distinct method names from `dotnet test --list-tests` (240 test cases) |
+| End-to-end tests | 40 | test methods in `tests/BankSystem.Tests/EndToEnd`, counted the same way (42 test cases) |
+| Code coverage, all tests | 100 % lines (153 of 153) | coverage table of `dotnet test`, `coverage.cobertura.xml` |
+
+Also: 17 integration tests (17 test cases); branch coverage with all tests 100 % (70 of 70); unit tests alone also reach 100 % line and branch coverage.
+
+## 2026-12-12 · QA · Difficulties and learnings
+
+- Difficulties: `dotnet test` reports test cases (299), the KPI asks for test methods (126), so the methods had to be counted by name.
+- Learnings: Test IDs in the method names let the traceability check run against code and documents without a tool.

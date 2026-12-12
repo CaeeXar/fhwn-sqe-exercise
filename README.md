@@ -8,14 +8,18 @@ Team: Samuel Erdö, Servet-can Simsek
 
 Requires the .NET 10 SDK. Commands from the repository root:
 
-| Task                                  | Command                                   |
-| ------------------------------------- | ----------------------------------------- |
-| Build                                 | `dotnet build`                            |
-| Start the CLI                         | `dotnet run --project src/BankSystem.Cli` |
-| All tests with coverage               | `dotnet test`                             |
-| Unit tests only, with coverage        | `dotnet test --filter Unit`               |
-| End-to-end tests only                 | `dotnet test --filter EndToEnd`           |
-| Integration tests only, with coverage | `dotnet test --filter Integration`        |
+| Task                                  | Command                                                     |
+| ------------------------------------- | ----------------------------------------------------------- |
+| Build                                 | `dotnet build`                                              |
+| Start the CLI                         | `dotnet run --project src/BankSystem.Cli`                   |
+| All tests with coverage               | `dotnet test`                                               |
+| Unit tests only, with coverage        | `dotnet test --filter Unit`                                 |
+| End-to-end tests only                 | `dotnet test --filter EndToEnd`                             |
+| Integration tests only, with coverage | `dotnet test --filter Integration`                          |
+| Static code analysis, as in CI        | `dotnet build --no-incremental -warnaserror`                |
+| Static code analysis with all rules   | `dotnet build --no-incremental -p:AnalysisLevel=latest-all` |
+
+The analyzers run during compilation; `--no-incremental` makes sure the code is compiled and analyzed again.
 
 Each test run prints the coverage table and writes `tests/BankSystem.Tests/TestResults/coverage.cobertura.xml`. The tests run automatically on each pull request (GitHub Actions).
 
