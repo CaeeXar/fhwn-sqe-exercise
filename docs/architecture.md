@@ -103,7 +103,7 @@ A withdrawal within the overdraft limit ends in one `Update`; a rejected one end
 | Error handling | Each rejection is a `BankException` with code and English message (REQ-33, REQ-34). DES-03 writes the message text; DES-01 prints the message and continues the session. A rejected operation writes nothing (REQ-35). |
 | Amounts | `decimal` in all modules (REQ-31). DES-03 parses entered amounts, DES-01 formats them with two decimal places and "." (REQ-32), both independent of the system's culture. DES-03 formats amounts in message texts the same way. An entered amount outside the range of `decimal` is rejected with `InvalidAmount`; an overflow of a balance is not handled, since no requirement needs such amounts. |
 | Data access | Only DES-03 uses DES-04. Since `Account` is immutable, a change exists only after `Add` or `Update` (REQ-35, REQ-36). |
-| Account ID | DES-03 assigns the highest ID in `FindAll()` plus one, as 8 digits, 00000001 in an empty bank. Accounts are never removed, so IDs are not reused (REQ-04). The ID range ends at 99999999; behaviour beyond it is open (Q-24). |
+| Account ID | DES-03 assigns the highest ID in `FindAll()` plus one, as 8 digits, 00000001 in an empty bank. Accounts are never removed, so IDs are not reused (REQ-04). The ID range ends at 99999999; behaviour beyond it is not required (assumption, Q-24). |
 | Customers | Not stored separately. A customer is all accounts whose customer names are equal after trimming, ignoring case independent of the system's culture (ordinal comparison). A new account takes the customer name of the customer's existing account (REQ-08 to REQ-10). |
 
 ## Testability

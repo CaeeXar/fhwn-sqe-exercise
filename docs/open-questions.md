@@ -20,7 +20,7 @@ Please answer per question; 'ok' accepts our proposal, which we use as a working
 | Q-12 | Do all nine functions have the same priority?                               | Yes, all are mandatory.                                                                                                                                                                                                                                                                                 | ok; money movements are more important than reports. |
 | Q-13 | Are there quality requirements beyond functionality, e.g. login, response times or logging? | None. The command line is used by one trusted bank employee without login.                                                                                                                                                                                                              | ok; the software is operated by bank employees, no login needed. |
 | Q-23 | Is the overdraft limit granted per account or once per customer for all of the customer's accounts? | Per account. | ok |
-| Q-24 | What should happen when all account IDs up to 99999999 are assigned? | Not required; documented as a limit of the system. | |
+| Q-24 | What should happen when all account IDs up to 99999999 are assigned? | Not required; documented as a limit of the system. | not sent; our proposal is kept as an assumption |
 
 ## Team decisions
 

@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Build without warnings
+        run: dotnet build -warnaserror
       - name: All tests
         run: dotnet test
       - name: Unit tests reach 100 % line coverage
